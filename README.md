@@ -33,10 +33,27 @@ The demos are drawn in HTML from the app's design, not screenshots. They run onl
 
 `lib/waitlist.ts` stores one record per email (`email`, `joinedAt`, and `platform` once they answer).
 
-- On your computer they go to `data/waitlist.jsonl`, one JSON object a line. `WAITLIST_FILE` moves the file.
-- On Vercel they go to a private Blob store, one file per signup at `waitlist/<hash of the email>.json` (`lib/waitlist-blob.ts`). The site uses it when `BLOB_READ_WRITE_TOKEN` is set, which Vercel does when a Blob store is connected to the project.
+- On the live site, and on your computer once `.env.local` names a Convex deployment, they go to the `signups` table in Convex (`convex/waitlist.ts`, called from `lib/waitlist-convex.ts`).
+- With no Convex deployment configured they go to `data/waitlist.jsonl`, one JSON object a line. `WAITLIST_FILE` moves the file and always wins, which is how the tests run.
 
-`data/` and `.env*` are gitignored. They hold real people's addresses and the store's token.
+Only the site's server writes to Convex. It sends `WAITLIST_KEY` with each write and Convex refuses a write without it. No function reads the list back, so the addresses are visible only in the Convex dashboard or with `npx convex data signups --prod`.
+
+| Variable | Where it is set | What it is |
+|---|---|---|
+| `CONVEX_URL` | Vercel | The Convex production deployment's URL |
+| `WAITLIST_KEY` | Vercel, and each Convex deployment (`npx convex env set WAITLIST_KEY <value>`) | The shared key. The two sides must match |
+| `NEXT_PUBLIC_CONVEX_URL`, `CONVEX_DEPLOYMENT` | `.env.local`, written by `npx convex dev` | Your own dev deployment |
+
+`data/` and `.env*` are gitignored. They hold real people's addresses and the key.
+
+## Deploying
+
+The site is on Vercel and the waitlist is on Convex. They deploy separately.
+
+```sh
+npx convex deploy        # only after a change under convex/
+npx vercel --prod        # the site
+```
 
 ## Checks
 

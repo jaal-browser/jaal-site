@@ -205,41 +205,16 @@ export function UserCursor({ className }: { className?: string }) {
   );
 }
 
-// Space icons are drawn for jaal, in three tones of the space's color (kit.css sets --s1 to --s4
-// from the hue): s1 the body, s2 the dark part, s3 the light detail, s4 a lighter body.
+// Space icons are line icons in the same weight as the rest of the window's, with no fills or
+// color of their own. As in Arc and Zen, the space you are in is the dark one and the others sit back.
 const SPACE_ART = {
-  books: (
-    <>
-      <g transform="rotate(-7 12 6.4)">
-        <rect className="j-s4" x="6.4" y="3.6" width="12.6" height="5" rx="1.3" />
-        <rect className="j-s3" x="14.2" y="4.7" width="4.2" height="2.8" rx=".6" />
-      </g>
-      <rect className="j-s1" x="4" y="9.6" width="15.6" height="5" rx="1.3" />
-      <rect className="j-s3" x="14.7" y="10.7" width="4.3" height="2.8" rx=".6" />
-      <rect className="j-s2" x="3" y="15.4" width="18" height="5.2" rx="1.3" />
-      <rect className="j-s3" x="15.8" y="16.5" width="4.6" height="3" rx=".6" />
-    </>
-  ),
-  terminal: (
-    <>
-      <rect className="j-s2" x="2.5" y="4" width="19" height="16" rx="3.6" />
-      <path className="j-l3" d="M7 9.4l3.4 2.8L7 15" />
-      <path className="j-l4" d="M12.8 15.2h4.4" />
-    </>
-  ),
-  house: (
-    <>
-      <rect className="j-s1" x="5" y="10" width="14" height="10.6" rx="2.2" />
-      <path className="j-s2" d="M10.9 3.3a1.7 1.7 0 0 1 2.2 0l8.3 7.2c.8.7.3 1.9-.7 1.9H3.3c-1 0-1.5-1.2-.7-1.9z" />
-      <rect className="j-s3" x="10" y="14.8" width="4" height="5.8" rx="1.1" />
-    </>
-  ),
+  book: <path d="M8 4.5C6.7 3.6 4.9 3.3 2.7 3.5v8.3c2.2-.2 4 .1 5.3 1 1.3-.9 3.1-1.2 5.3-1V3.5c-2.2-.2-4 .1-5.3 1zM8 4.5v8.3" />,
+  terminal: <path d="M3.2 4.4 7 8l-3.8 3.6M8.8 11.8h4" />,
+  home: <path d="M2.7 7.3 8 2.9l5.3 4.4v4.9c0 .6-.5 1.1-1.1 1.1H3.8c-.6 0-1.1-.5-1.1-1.1zM6.4 13.3V9.7h3.2v3.6" />,
   briefcase: (
     <>
-      <path className="j-l2" d="M8.8 7.6V6.2A2.2 2.2 0 0 1 11 4h2a2.2 2.2 0 0 1 2.2 2.2v1.4" />
-      <rect className="j-s1" x="2.5" y="7.4" width="19" height="13" rx="3" />
-      <path className="j-s2" d="M2.5 13.6h19v3.8a3 3 0 0 1-3 3h-13a3 3 0 0 1-3-3z" />
-      <rect className="j-s3" x="10.3" y="11.8" width="3.4" height="3.6" rx="1" />
+      <rect x="2.3" y="5" width="11.4" height="8.2" rx="1.9" />
+      <path d="M5.8 5v-.7c0-.7.6-1.3 1.3-1.3h1.8c.7 0 1.3.6 1.3 1.3V5M2.3 8.7h11.4" />
     </>
   ),
 } as const;
@@ -247,15 +222,15 @@ const SPACE_ART = {
 export type Space = { name: string; hue: number; icon: keyof typeof SPACE_ART };
 
 export const SPACES: Space[] = [
-  { name: "School", hue: 42, icon: "books" },
+  { name: "School", hue: 42, icon: "book" },
   { name: "Dev", hue: 250, icon: "terminal" },
-  { name: "Personal", hue: 155, icon: "house" },
+  { name: "Personal", hue: 155, icon: "home" },
   { name: "Work", hue: 300, icon: "briefcase" },
 ];
 
-export function SpaceIcon({ space, size = 20 }: { space: Space; size?: number }) {
+export function SpaceIcon({ space, size = 16 }: { space: Space; size?: number }) {
   return (
-    <svg className="j-spi" width={size} height={size} viewBox="0 0 24 24" style={{ "--sh": space.hue } as CSSProperties} aria-hidden="true">
+    <svg className="j-ic j-spi" style={{ width: size, height: size }} viewBox="0 0 16 16" aria-hidden="true">
       {SPACE_ART[space.icon]}
     </svg>
   );

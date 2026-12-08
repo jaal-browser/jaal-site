@@ -311,54 +311,23 @@
 }
 .j-sp {
   position: relative;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   display: grid;
   place-items: center;
-  border-radius: 8px;
+  border-radius: 7px;
+  color: var(--ink-2);
+}
+/* The space you are in is dark, in its own color, on a faint pill. The others sit back. */
+.j-sp:not(.j-on) > .j-spi {
+  opacity: 0.55;
 }
 .j-sp.j-on {
-  background: var(--raised);
-  box-shadow: var(--raised-shadow);
+  background: var(--fill);
+  color: oklch(0.4 0.1 var(--sh));
 }
-/* The spaces you are not in sit back a little, as in the app. */
-.j-sp:not(.j-on) > :first-child {
-  opacity: 0.85;
-}
-.j-spi {
-  --s1: oklch(0.62 0.15 var(--sh));
-  --s2: oklch(0.44 0.13 var(--sh));
-  --s3: oklch(0.95 0.035 var(--sh));
-  --s4: oklch(0.76 0.115 var(--sh));
-  display: block;
-  flex: none;
-  overflow: visible;
-  fill: none;
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  filter: drop-shadow(0 1px 1px oklch(0.3 0.08 var(--sh) / 0.25));
-}
-.j-s1 {
-  fill: var(--s1);
-}
-.j-s2 {
-  fill: var(--s2);
-}
-.j-s3 {
-  fill: var(--s3);
-}
-.j-s4 {
-  fill: var(--s4);
-}
-.j-l2 {
-  stroke: var(--s2);
-}
-.j-l3 {
-  stroke: var(--s3);
-}
-.j-l4 {
-  stroke: var(--s4);
+.j[data-theme="dark"] .j-sp.j-on {
+  color: oklch(0.86 0.09 var(--sh));
 }
 .j-sp b {
   position: absolute;
@@ -2101,19 +2070,21 @@
   place-items: center;
   border-radius: 8px;
 }
+.j .mini-dots button {
+  color: var(--ink-2);
+}
 .j .mini-dots button[aria-pressed="true"] {
-  background: var(--raised);
-  box-shadow: var(--raised-shadow);
+  background: var(--fill);
+  color: oklch(0.4 0.1 var(--sh));
 }
 .mini-dots button > :first-child {
-  transition: transform 160ms var(--out), opacity 160ms ease-out;
+  transition: opacity 160ms ease-out;
 }
 .mini-dots button:not([aria-pressed="true"]) > :first-child {
-  opacity: 0.72;
+  opacity: 0.55;
 }
-.mini-dots button:hover > :first-child {
-  opacity: 1;
-  transform: scale(1.15);
+.mini-dots button:not([aria-pressed="true"]):hover > :first-child {
+  opacity: 0.9;
 }
 .j .mini-dots button:focus-visible {
   outline: 2px solid var(--accent);

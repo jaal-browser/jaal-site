@@ -9,10 +9,11 @@ export type Entry = {
   platform?: Platform;
 };
 
-// On this computer signups live in one JSON-lines file; set WAITLIST_FILE to move it. Vercel's
-// disk is read-only, so there they go to a private Blob store (lib/waitlist-blob.ts) instead.
-function usesBlob(): boolean {
-  return !process.env.WAITLIST_FILE && Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
+// With no Convex deployment configured, signups live in one JSON-lines file; WAITLIST_FILE moves
+// it, and always wins. Vercel's disk is read-only, so there (and wherever CONVEX_URL is set) they
+// go to Convex (lib/waitlist-convex.ts) instead.
+function usesConvex(): boolean {
+  return !process.env.WAITLIST_FILE && Boolean(process.env.CONVEX_URL ?? process.env.NEXT_PUBLIC_CONVEX_URL);
 }
 
 function waitlistFile(): string {
@@ -68,7 +69,7 @@ async function writeWaitlist(entries: Entry[]): Promise<void> {
 
 /** Adds a normalized email. "already" means it was on the list, and nothing changed. */
 export async function joinWaitlist(email: string, now: Date = new Date()): Promise<"joined" | "already"> {
-  if (usesBlob()) return (await import("./waitlist-blob")).joinBlob(email, now);
+  if (usesConvex()) return (await import("./waitlist-convex")).joinConvex(email, now);
   return oneAtATime(async () => {
     const entries = await readWaitlist();
     if (entries.some((entry) => entry.email === email)) return "already";
@@ -80,7 +81,7 @@ export async function joinWaitlist(email: string, now: Date = new Date()): Promi
 
 /** Records which computer someone on the list uses. False when the email isn't on it. */
 export async function setPlatform(email: string, platform: Platform): Promise<boolean> {
-  if (usesBlob()) return (await import("./waitlist-blob")).setPlatformBlob(email, platform);
+  if (usesConvex()) return (await import("./waitlist-convex")).setPlatformConvex(email, platform);
   return oneAtATime(async () => {
     const entries = await readWaitlist();
     const entry = entries.find((candidate) => candidate.email === email);
