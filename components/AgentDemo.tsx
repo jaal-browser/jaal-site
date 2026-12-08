@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useInView, useReducedMotion } from "@/lib/hooks";
-import { AgentCursor, Fav, Favorites, FolderIcon, Icon, SideFoot, SideTop, TabRow, UserCursor } from "./Kit";
+import { AgentCursor, DitherFrame, Fav, Favorites, FolderIcon, Icon, SideFoot, SideTop, TabRow, UserCursor } from "./Kit";
 import { Stage } from "./Stage";
 
 // The hero: one agent run, start to finish. The visitor asks for a study room in the composer,
@@ -207,8 +207,14 @@ export function AgentDemo() {
             ))}
             <div className="j-divider">
               <hr />
-              <span>Clean up</span>
-              <span>Clear</span>
+              <span className="j-act">
+                <Icon name="broom" />
+                Clean up
+              </span>
+              <span className="j-act">
+                <Icon name="trash" />
+                Clear
+              </span>
             </div>
             <div className="j-row j-quiet">
               <Icon name="plus" />
@@ -270,22 +276,24 @@ export function AgentDemo() {
                 </span>
                 <span className="j-grow" />
                 {driving ? (
-                  <>
-                    <button type="button" className="j-btn" tabIndex={-1} onClick={() => go("mine")}>
+                  <span className="ag-ctl">
+                    <button type="button" className="ag-take" tabIndex={-1} onClick={() => go("mine")}>
                       <Icon name="hand" />
                       Take over
                     </button>
-                    <button type="button" className="j-btn j-ghost" tabIndex={-1} onClick={() => go("denied")}>
-                      <Icon name="stop" />
+                    <i />
+                    <button type="button" className="ag-stop" tabIndex={-1} onClick={() => go("denied")} aria-label="Stop">
+                      <span className="ag-sq" />
                       <span className="ag-stoplabel">Stop</span>
                     </button>
-                  </>
+                  </span>
                 ) : null}
               </>
             )}
           </div>
 
           <div className="j-page ag-page" data-docked={started || undefined} data-driven={driving || undefined}>
+            <DitherFrame />
             <div className="ag-doc">
               <h3>Lecture 14: Paging and TLBs</h3>
               <p>CS 3410 · notes</p>

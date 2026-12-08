@@ -47,3 +47,5 @@ npx @kausthubh/critly check http://localhost:4317/   # design check, against the
 ```
 
 The look is written down in `.critly/direction.md`.
+
+The hand, broom and trash icons are from [Lucide](https://lucide.dev) (ISC license).
