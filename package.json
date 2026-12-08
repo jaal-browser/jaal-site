@@ -9,7 +9,7 @@
     "test": "bun test ./lib"
   },
   "dependencies": {
-    "@vercel/blob": "^2.9.0",
+    "convex": "^1.51.1",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
