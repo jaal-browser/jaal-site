@@ -42,14 +42,6 @@ const ICONS = {
     "M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15",
   ),
   stop: <rect x="4.2" y="4.2" width="7.6" height="7.6" rx="2" fill="currentColor" stroke="none" />,
-  // An agent's thread wears the agent's own pointer, the one that moves on the page it drives.
-  thread: (
-    <path
-      d="M3.2 2.4c-.4-.2-.9.2-.7.7l3.6 10.2c.2.5.9.5 1.1 0l1.5-3.7 3.7-1.5c.5-.2.5-.9 0-1.1z"
-      fill="currentColor"
-      stroke="none"
-    />
-  ),
   broom: lucide(
     "M16 22l-1-4M19 13.99a1 1 0 0 0 1-1V12a2 2 0 0 0-2-2h-3a1 1 0 0 1-1-1V4a2 2 0 0 0-4 0v5a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2v.99a1 1 0 0 0 1 1M5 14h14l1.973 6.767A1 1 0 0 1 20 22H4a1 1 0 0 1-.973-1.233zM8 22l1-4",
   ),
@@ -88,9 +80,24 @@ const ICONS = {
   plug: <path d="M6 2.6v3M10 2.6v3M4.4 5.6h7.2v2.2a3.6 3.6 0 0 1-7.2 0zM8 11.4v2.2" />,
 } as const;
 
-export type IconName = keyof typeof ICONS;
+export type IconName = keyof typeof ICONS | "thread";
+
+// The mark for an agent's thread: a spool with a loose end. It is drawn at 24 units and heavier
+// than the line icons, because at 16 to 18 px thin wraps blur into a stack of bars.
+function ThreadMark() {
+  return (
+    <svg className="j-ic j-tm" viewBox="0 0 24 24" aria-hidden="true">
+      <rect className="tm-b" x="6.7" y="6" width="8.6" height="12" />
+      <rect className="tm-a" x="4.3" y="2.6" width="13.4" height="4.2" rx="1.7" />
+      <rect className="tm-a" x="4.3" y="17.2" width="13.4" height="4.2" rx="1.7" />
+      <path className="tm-l" strokeWidth="2" strokeLinecap="butt" d="M6.7 10.6l8.6-2M6.7 14.8l8.6-2" />
+      <path className="tm-l" strokeWidth="1.9" d="M15.3 13c3.6 0 5.9 1.6 5.9 4.1 0 1.8-1.2 3-2.9 3.3" />
+    </svg>
+  );
+}
 
 export function Icon({ name, className }: { name: IconName; className?: string }) {
+  if (name === "thread") return <ThreadMark />;
   return (
     <svg className={`j-ic ${className ?? ""}`} viewBox="0 0 16 16" aria-hidden="true">
       {ICONS[name]}
@@ -254,41 +261,9 @@ export function SpaceIcon({ space, size = 20 }: { space: Space; size?: number })
   );
 }
 
-// The glow on a page an agent is driving: the accent color solid at the edge, thinning inward in
-// ordered-dither steps like the sky. It is one tiny SVG tiled round the page as a border image, so
-// corners and any page size come for free. kit.css puts a soft fade under it and makes it pulse.
-const BAYER8 = [
-  [0, 32, 8, 40, 2, 34, 10, 42],
-  [48, 16, 56, 24, 50, 18, 58, 26],
-  [12, 44, 4, 36, 14, 46, 6, 38],
-  [60, 28, 52, 20, 62, 30, 54, 22],
-  [3, 35, 11, 43, 1, 33, 9, 41],
-  [51, 19, 59, 27, 49, 17, 57, 25],
-  [15, 47, 7, 39, 13, 45, 5, 37],
-  [63, 31, 55, 23, 61, 29, 53, 21],
-];
-const DITHER_DEPTH = 14;
-// The middle 8 cells are the tile each side repeats: one period of the pattern.
-const DITHER_SIZE = DITHER_DEPTH * 2 + 8;
-
-function ditherFrame(color: string): string {
-  let cells = "";
-  for (let y = 0; y < DITHER_SIZE; y += 1) {
-    for (let x = 0; x < DITHER_SIZE; x += 1) {
-      const fromEdge = Math.min(x, y, DITHER_SIZE - 1 - x, DITHER_SIZE - 1 - y);
-      if (fromEdge >= DITHER_DEPTH) continue;
-      // Dense only near the edge, so the page under it stays readable.
-      const strength = fromEdge === 0 ? 1 : 0.8 * Math.pow(1 - fromEdge / DITHER_DEPTH, 2.4);
-      if (strength > (BAYER8[y % 8][x % 8] + 0.5) / 64) cells += `M${x} ${y}h1v1h-1z`;
-    }
-  }
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${DITHER_SIZE}' height='${DITHER_SIZE}' shape-rendering='crispEdges'><path fill='${color}' d='${cells}'/></svg>`;
-  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-}
-const DITHER_FRAME = ditherFrame("#d2602f");
-
-export function DitherFrame() {
-  return <i className="j-dither" style={{ borderImageSource: DITHER_FRAME }} aria-hidden="true" />;
+/** The glow round a page while an agent drives it. kit.css draws it and makes it breathe. */
+export function AgentGlow() {
+  return <i className="j-glow" aria-hidden="true" />;
 }
 
 export function SideTop() {
