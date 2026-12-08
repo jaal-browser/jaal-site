@@ -326,14 +326,39 @@
   opacity: 0.85;
 }
 .j-spi {
-  display: grid;
-  place-items: center;
+  --s1: oklch(0.62 0.15 var(--sh));
+  --s2: oklch(0.44 0.13 var(--sh));
+  --s3: oklch(0.95 0.035 var(--sh));
+  --s4: oklch(0.76 0.115 var(--sh));
+  display: block;
   flex: none;
-  color: oklch(0.52 0.15 var(--sh));
+  overflow: visible;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 1px oklch(0.3 0.08 var(--sh) / 0.25));
 }
-.j-spi .j-ic {
-  width: 100%;
-  height: 100%;
+.j-s1 {
+  fill: var(--s1);
+}
+.j-s2 {
+  fill: var(--s2);
+}
+.j-s3 {
+  fill: var(--s3);
+}
+.j-s4 {
+  fill: var(--s4);
+}
+.j-l2 {
+  stroke: var(--s2);
+}
+.j-l3 {
+  stroke: var(--s3);
+}
+.j-l4 {
+  stroke: var(--s4);
 }
 .j-sp b {
   position: absolute;
@@ -388,7 +413,8 @@
   height: 14px;
 }
 
-/* The glow on a page an agent is driving (Kit.tsx draws and animates the image): 14 cells of 3px. */
+/* The glow on a page an agent is driving: a soft fade from each edge, with the dither frame
+   Kit.tsx draws on top (14 cells of 3px). It pulses while the agent drives. */
 .j-dither {
   position: absolute;
   inset: 0;
@@ -398,9 +424,24 @@
   border-image-width: 42px;
   border-image-repeat: round;
   image-rendering: pixelated;
+  --glow: oklch(0.64 0.17 var(--ha) / 0.3);
+  background:
+    linear-gradient(to right, var(--glow), transparent 40px),
+    linear-gradient(to left, var(--glow), transparent 40px),
+    linear-gradient(to bottom, var(--glow), transparent 40px),
+    linear-gradient(to top, var(--glow), transparent 40px);
+  background-origin: border-box;
   pointer-events: none;
   opacity: 0;
   transition: opacity 320ms ease-out;
+}
+@keyframes j-pulse-glow {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
 }
 .j-fvw {
   position: relative;
@@ -854,6 +895,7 @@
 }
 .ag-page[data-driven] > .j-dither {
   opacity: 1;
+  animation: j-pulse-glow 1.5s ease-in-out 320ms infinite alternate;
 }
 
 /* The site the agent drives: a made-up library's room booking form. */
@@ -1489,6 +1531,7 @@
 }
 .to:not([data-mine]) .to-page > .j-dither {
   opacity: 1;
+  animation: j-pulse-glow 1.5s ease-in-out infinite alternate;
 }
 .to-page .ag-field {
   margin-top: 8px;
