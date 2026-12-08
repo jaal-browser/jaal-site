@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useInView, useReducedMotion } from "@/lib/hooks";
-import { AgentCursor, Fav, Favorites, FolderIcon, Icon, SideFoot, SideTop, SPACES, TabRow, UserCursor, type FavName } from "./Kit";
+import { AgentCursor, DitherFrame, Fav, Favorites, FolderIcon, Icon, SideFoot, SideTop, SpaceIcon, SPACES, TabRow, UserCursor, type FavName } from "./Kit";
 import { Stage } from "./Stage";
 
 /* ------------------------------------------------------------------ Clean up */
@@ -79,10 +79,13 @@ export function CleanupDemo() {
             <div className="j-divider">
               <hr />
               <button type="button" className="cu-go" data-hint={!clean && !touched ? "" : undefined} onClick={() => press(true)} disabled={clean}>
-                <Icon name="spark" />
+                <Icon name="broom" />
                 Clean up
               </button>
-              <span aria-hidden="true">Clear</span>
+              <span className="j-act" aria-hidden="true">
+                <Icon name="trash" />
+                Clear
+              </span>
             </div>
             <div className="cu-list" style={{ height: MESSY.length * 36 }} aria-hidden="true">
               {CLEAN_ORDER.filter((home) => FOLDER_NAME[home]).map((home) => (
@@ -202,12 +205,13 @@ export function TakeOverVignette() {
           </span>
           <b>{mine ? "You're driving" : "Sol is driving"}</b>
           <span className="j-grow" />
-          <button type="button" className={`j-btn ${mine ? "j-primary" : ""}`} onClick={() => setMine((value) => !value)}>
+          <button type="button" className={`j-btn ${mine ? "j-primary" : "j-raised"}`} onClick={() => setMine((value) => !value)}>
             {mine ? null : <Icon name="hand" />}
             {mine ? "Give back" : "Take over"}
           </button>
         </div>
         <div className="to-page" aria-hidden="true">
+          <DitherFrame />
           <p className="ag-label">Reservation name</p>
           <div className="ag-field">{mine ? <span>CS 3410 group, bring markers<i className="j-caret" /></span> : <span>CS 3410 study group</span>}</div>
           <span className="ag-cur">
@@ -335,7 +339,7 @@ function resultsFor(raw: string): Result[] {
       : lower.startsWith("move") && lower.includes("dev")
         ? "Move this tab to the Dev space"
         : `${text[0].toUpperCase()}${text.slice(1)}`;
-    return [{ icon: <Icon name="spark" />, text: label, kind: "Command" }, ask, search];
+    return [{ icon: <Icon name={lower.startsWith("clean") ? "broom" : "spark"} />, text: label, kind: "Command" }, ask, search];
   }
   if (QUESTION.test(text)) return [{ ...ask, kind: "Ask" }, search];
 
@@ -580,7 +584,7 @@ export function SpacesTile() {
               style={{ "--sh": space.hue } as CSSProperties}
               onClick={() => setActive(index)}
             >
-              <i />
+              <SpaceIcon space={space} size={26} />
             </button>
           ))}
         </div>
