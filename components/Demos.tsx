@@ -584,7 +584,7 @@ export function SpacesTile() {
               style={{ "--sh": space.hue } as CSSProperties}
               onClick={() => setActive(index)}
             >
-              <SpaceIcon space={space} size={26} />
+              <SpaceIcon space={space} size={20} />
             </button>
           ))}
         </div>
