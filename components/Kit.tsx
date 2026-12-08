@@ -1,5 +1,4 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { useInView, useReducedMotion } from "@/lib/hooks";
+import type { CSSProperties, ReactNode } from "react";
 
 // Parts of the jaal window, drawn in HTML from the app's own design (the tokens and sizes in
 // app/kit.css come from the jaal repo's design kit). Every demo on the page is built from these.
@@ -51,14 +50,6 @@ const ICONS = {
       stroke="none"
     />
   ),
-  book: lucide(
-    "M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z",
-  ),
-  code: lucide("M16 18l6-6-6-6M8 6l-6 6 6 6"),
-  home: lucide(
-    "M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
-  ),
-  briefcase: lucide("M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"),
   broom: lucide(
     "M16 22l-1-4M19 13.99a1 1 0 0 0 1-1V12a2 2 0 0 0-2-2h-3a1 1 0 0 1-1-1V4a2 2 0 0 0-4 0v5a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2v.99a1 1 0 0 0 1 1M5 14h14l1.973 6.767A1 1 0 0 1 20 22H4a1 1 0 0 1-.973-1.233zM8 22l1-4",
   ),
@@ -207,28 +198,65 @@ export function UserCursor({ className }: { className?: string }) {
   );
 }
 
-export type Space = { name: string; hue: number; icon: IconName };
+// Space icons are drawn for jaal, in three tones of the space's color (kit.css sets --s1 to --s4
+// from the hue): s1 the body, s2 the dark part, s3 the light detail, s4 a lighter body.
+const SPACE_ART = {
+  books: (
+    <>
+      <g transform="rotate(-7 12 6.4)">
+        <rect className="j-s4" x="6.4" y="3.6" width="12.6" height="5" rx="1.3" />
+        <rect className="j-s3" x="14.2" y="4.7" width="4.2" height="2.8" rx=".6" />
+      </g>
+      <rect className="j-s1" x="4" y="9.6" width="15.6" height="5" rx="1.3" />
+      <rect className="j-s3" x="14.7" y="10.7" width="4.3" height="2.8" rx=".6" />
+      <rect className="j-s2" x="3" y="15.4" width="18" height="5.2" rx="1.3" />
+      <rect className="j-s3" x="15.8" y="16.5" width="4.6" height="3" rx=".6" />
+    </>
+  ),
+  terminal: (
+    <>
+      <rect className="j-s2" x="2.5" y="4" width="19" height="16" rx="3.6" />
+      <path className="j-l3" d="M7 9.4l3.4 2.8L7 15" />
+      <path className="j-l4" d="M12.8 15.2h4.4" />
+    </>
+  ),
+  house: (
+    <>
+      <rect className="j-s1" x="5" y="10" width="14" height="10.6" rx="2.2" />
+      <path className="j-s2" d="M10.9 3.3a1.7 1.7 0 0 1 2.2 0l8.3 7.2c.8.7.3 1.9-.7 1.9H3.3c-1 0-1.5-1.2-.7-1.9z" />
+      <rect className="j-s3" x="10" y="14.8" width="4" height="5.8" rx="1.1" />
+    </>
+  ),
+  briefcase: (
+    <>
+      <path className="j-l2" d="M8.8 7.6V6.2A2.2 2.2 0 0 1 11 4h2a2.2 2.2 0 0 1 2.2 2.2v1.4" />
+      <rect className="j-s1" x="2.5" y="7.4" width="19" height="13" rx="3" />
+      <path className="j-s2" d="M2.5 13.6h19v3.8a3 3 0 0 1-3 3h-13a3 3 0 0 1-3-3z" />
+      <rect className="j-s3" x="10.3" y="11.8" width="3.4" height="3.6" rx="1" />
+    </>
+  ),
+} as const;
 
-// A space's icon is a line icon in the space's color, one of the three kinds the app offers.
+export type Space = { name: string; hue: number; icon: keyof typeof SPACE_ART };
+
 export const SPACES: Space[] = [
-  { name: "School", hue: 42, icon: "book" },
-  { name: "Dev", hue: 250, icon: "code" },
-  { name: "Personal", hue: 155, icon: "home" },
+  { name: "School", hue: 42, icon: "books" },
+  { name: "Dev", hue: 250, icon: "terminal" },
+  { name: "Personal", hue: 155, icon: "house" },
   { name: "Work", hue: 300, icon: "briefcase" },
 ];
 
-export function SpaceIcon({ space, size = 18 }: { space: Space; size?: number }) {
+export function SpaceIcon({ space, size = 20 }: { space: Space; size?: number }) {
   return (
-    <span className="j-spi" style={{ "--sh": space.hue, width: size, height: size } as CSSProperties}>
-      <Icon name={space.icon} />
-    </span>
+    <svg className="j-spi" width={size} height={size} viewBox="0 0 24 24" style={{ "--sh": space.hue } as CSSProperties} aria-hidden="true">
+      {SPACE_ART[space.icon]}
+    </svg>
   );
 }
 
 // The glow on a page an agent is driving: the accent color solid at the edge, thinning inward in
-// ordered-dither steps like the sky, with waves of it moving in from the edge. Each frame is a tiny
-// image (one pixel a cell) tiled round the page as a border image, so corners and any page size
-// come for free.
+// ordered-dither steps like the sky. It is one tiny SVG tiled round the page as a border image, so
+// corners and any page size come for free. kit.css puts a soft fade under it and makes it pulse.
 const BAYER8 = [
   [0, 32, 8, 40, 2, 34, 10, 42],
   [48, 16, 56, 24, 50, 18, 58, 26],
@@ -242,73 +270,25 @@ const BAYER8 = [
 const DITHER_DEPTH = 14;
 // The middle 8 cells are the tile each side repeats: one period of the pattern.
 const DITHER_SIZE = DITHER_DEPTH * 2 + 8;
-const DITHER_COLOR = "#d2602f";
-const DITHER_FRAMES = 16;
-const DITHER_WAVE = 8;
 
-function ditherLit(x: number, y: number, frame: number): boolean {
-  const fromEdge = Math.min(x, y, DITHER_SIZE - 1 - x, DITHER_SIZE - 1 - y);
-  if (fromEdge >= DITHER_DEPTH) return false;
-  if (fromEdge === 0) return true;
-  // Dense only near the edge, so the page under it stays readable.
-  const fade = Math.pow(1 - fromEdge / DITHER_DEPTH, 2.6);
-  const wave = 0.68 + 0.32 * Math.cos(2 * Math.PI * (fromEdge / DITHER_WAVE - frame / DITHER_FRAMES));
-  return fade * wave > (BAYER8[y % 8][x % 8] + 0.5) / 64;
-}
-
-/** One frame as an SVG: what the server sends, and what stays up when motion is reduced. */
-function ditherStill(): string {
+function ditherFrame(color: string): string {
   let cells = "";
   for (let y = 0; y < DITHER_SIZE; y += 1) {
     for (let x = 0; x < DITHER_SIZE; x += 1) {
-      if (ditherLit(x, y, 0)) cells += `M${x} ${y}h1v1h-1z`;
+      const fromEdge = Math.min(x, y, DITHER_SIZE - 1 - x, DITHER_SIZE - 1 - y);
+      if (fromEdge >= DITHER_DEPTH) continue;
+      // Dense only near the edge, so the page under it stays readable.
+      const strength = fromEdge === 0 ? 1 : 0.8 * Math.pow(1 - fromEdge / DITHER_DEPTH, 2.4);
+      if (strength > (BAYER8[y % 8][x % 8] + 0.5) / 64) cells += `M${x} ${y}h1v1h-1z`;
     }
   }
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${DITHER_SIZE}' height='${DITHER_SIZE}' shape-rendering='crispEdges'><path fill='${DITHER_COLOR}' d='${cells}'/></svg>`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${DITHER_SIZE}' height='${DITHER_SIZE}' shape-rendering='crispEdges'><path fill='${color}' d='${cells}'/></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
-const DITHER_STILL = ditherStill();
-
-let ditherFrames: string[] | undefined;
-/** Every frame as a small PNG, drawn once in the browser. */
-function ditherAnimation(): string[] {
-  if (ditherFrames) return ditherFrames;
-  const canvas = document.createElement("canvas");
-  canvas.width = DITHER_SIZE;
-  canvas.height = DITHER_SIZE;
-  const pen = canvas.getContext("2d");
-  ditherFrames = [];
-  if (!pen) return ditherFrames;
-  pen.fillStyle = DITHER_COLOR;
-  for (let frame = 0; frame < DITHER_FRAMES; frame += 1) {
-    pen.clearRect(0, 0, DITHER_SIZE, DITHER_SIZE);
-    for (let y = 0; y < DITHER_SIZE; y += 1) {
-      for (let x = 0; x < DITHER_SIZE; x += 1) {
-        if (ditherLit(x, y, frame)) pen.fillRect(x, y, 1, 1);
-      }
-    }
-    ditherFrames.push(`url(${canvas.toDataURL("image/png")})`);
-  }
-  return ditherFrames;
-}
+const DITHER_FRAME = ditherFrame("#d2602f");
 
 export function DitherFrame() {
-  const ref = useRef<HTMLElement>(null);
-  const inView = useInView(ref, 0.05);
-  const reduced = useReducedMotion();
-  useEffect(() => {
-    if (!inView || reduced) return;
-    const frames = ditherAnimation();
-    if (frames.length === 0) return;
-    let frame = 0;
-    // 11 frames a second, close to the sky's 12: chunky on purpose.
-    const timer = setInterval(() => {
-      frame = (frame + 1) % frames.length;
-      if (ref.current) ref.current.style.borderImageSource = frames[frame];
-    }, 90);
-    return () => clearInterval(timer);
-  }, [inView, reduced]);
-  return <i ref={ref} className="j-dither" style={{ borderImageSource: DITHER_STILL }} aria-hidden="true" />;
+  return <i className="j-dither" style={{ borderImageSource: DITHER_FRAME }} aria-hidden="true" />;
 }
 
 export function SideTop() {
