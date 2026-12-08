@@ -1,0 +1,8 @@
+.next/
+next-env.d.ts
+data/
+.critly/taste/
+*.tsbuildinfo
+node_modules/
+.vercel/
+.env*
