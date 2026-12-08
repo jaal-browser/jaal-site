@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useInView, useReducedMotion } from "@/lib/hooks";
-import { AgentCursor, DitherFrame, Fav, Favorites, FolderIcon, Icon, SideFoot, SideTop, SpaceIcon, SPACES, TabRow, UserCursor, type FavName } from "./Kit";
+import { AgentCursor, AgentGlow, Fav, Favorites, FolderIcon, Icon, SideFoot, SideTop, SpaceIcon, SPACES, TabRow, UserCursor, type FavName } from "./Kit";
 import { Stage } from "./Stage";
 
 /* ------------------------------------------------------------------ Clean up */
@@ -211,7 +211,7 @@ export function TakeOverVignette() {
           </button>
         </div>
         <div className="to-page" aria-hidden="true">
-          <DitherFrame />
+          <AgentGlow />
           <p className="ag-label">Reservation name</p>
           <div className="ag-field">{mine ? <span>CS 3410 group, bring markers<i className="j-caret" /></span> : <span>CS 3410 study group</span>}</div>
           <span className="ag-cur">

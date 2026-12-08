@@ -397,6 +397,22 @@
 .j-tg .j-ic {
   stroke-width: 1.6;
 }
+/* The spool (ThreadMark in Kit.tsx) is filled, not drawn in lines like the other icons. */
+.j-tg .j-tm {
+  width: 18px;
+  height: 18px;
+  stroke: none;
+}
+.tm-a {
+  fill: currentColor;
+}
+.tm-b {
+  fill: currentColor;
+  opacity: 0.4;
+}
+.tm-l {
+  stroke: currentColor;
+}
 /* In the bar above a page an agent drives, the glyph sits white on an accent tile. */
 .ag-bar .j-tg,
 .to-bar .j-tg {
@@ -412,32 +428,33 @@
   width: 14px;
   height: 14px;
 }
+.ag-bar .j-tg .j-tm,
+.to-bar .j-tg .j-tm {
+  width: 16px;
+  height: 16px;
+}
 
-/* The glow on a page an agent is driving: a soft fade from each edge, with the dither frame
-   Kit.tsx draws on top (14 cells of 3px). It pulses while the agent drives. */
-.j-dither {
+/* The glow round a page an agent is driving: a bright line at the edge and a soft fade inward,
+   breathing while the agent works. --g is how far the fade reaches. */
+.j-glow {
+  --g: 40px;
+  --glow: 0.68 0.17 var(--ha);
   position: absolute;
   inset: 0;
   z-index: 4;
-  border: 42px solid transparent;
-  border-image-slice: 14;
-  border-image-width: 42px;
-  border-image-repeat: round;
-  image-rendering: pixelated;
-  --glow: oklch(0.64 0.17 var(--ha) / 0.3);
-  background:
-    linear-gradient(to right, var(--glow), transparent 40px),
-    linear-gradient(to left, var(--glow), transparent 40px),
-    linear-gradient(to bottom, var(--glow), transparent 40px),
-    linear-gradient(to top, var(--glow), transparent 40px);
-  background-origin: border-box;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1.5px oklch(var(--glow) / 0.9),
+    inset 0 0 calc(var(--g) * 0.25) 1px oklch(var(--glow) / 0.5),
+    inset 0 0 var(--g) calc(var(--g) * 0.1) oklch(var(--glow) / 0.3),
+    inset 0 0 calc(var(--g) * 2.2) calc(var(--g) * 0.2) oklch(var(--glow) / 0.12);
   pointer-events: none;
   opacity: 0;
   transition: opacity 320ms ease-out;
 }
-@keyframes j-pulse-glow {
+@keyframes j-breathe {
   from {
-    opacity: 0.45;
+    opacity: 0.4;
   }
   to {
     opacity: 1;
@@ -660,9 +677,8 @@
 .stage[data-narrow] .j-side {
   display: none;
 }
-.stage[data-narrow] .j-dither {
-  border-width: 28px;
-  border-image-width: 28px;
+.stage[data-narrow] .j-glow {
+  --g: 26px;
 }
 .stage[data-narrow] .j-page {
   left: 8px;
@@ -893,9 +909,9 @@
 .ag-page[data-docked] {
   top: 48px;
 }
-.ag-page[data-driven] > .j-dither {
+.ag-page[data-driven] > .j-glow {
   opacity: 1;
-  animation: j-pulse-glow 1.5s ease-in-out 320ms infinite alternate;
+  animation: j-breathe 1.4s ease-in-out 320ms infinite alternate;
 }
 
 /* The site the agent drives: a made-up library's room booking form. */
@@ -1371,7 +1387,11 @@
   width: 12px;
   height: 12px;
 }
-.cu-go[data-hint]::after {
+/* A 24px button, drawn a little smaller on phones: this much more reaches 44px there. */
+.j .cu-go::after {
+  inset: -12px 0;
+}
+.cu-go[data-hint]::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -1525,13 +1545,12 @@
   background: #fff;
   box-shadow: var(--card-shadow);
 }
-.to-page > .j-dither {
-  border-width: 28px;
-  border-image-width: 28px;
+.to-page > .j-glow {
+  --g: 24px;
 }
-.to:not([data-mine]) .to-page > .j-dither {
+.to:not([data-mine]) .to-page > .j-glow {
   opacity: 1;
-  animation: j-pulse-glow 1.5s ease-in-out infinite alternate;
+  animation: j-breathe 1.4s ease-in-out infinite alternate;
 }
 .to-page .ag-field {
   margin-top: 8px;
@@ -2117,7 +2136,7 @@
     transform: rotate(40deg);
   }
   .j-fvw i.j-pulse::after,
-  .cu-go[data-hint]::after,
+  .cu-go[data-hint]::before,
   .ag-ripple {
     display: none;
   }

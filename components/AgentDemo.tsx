@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useInView, useReducedMotion } from "@/lib/hooks";
-import { AgentCursor, DitherFrame, Fav, Favorites, FolderIcon, Icon, SideFoot, SideTop, TabRow, UserCursor } from "./Kit";
+import { AgentCursor, AgentGlow, Fav, Favorites, FolderIcon, Icon, SideFoot, SideTop, TabRow, UserCursor } from "./Kit";
 import { Stage } from "./Stage";
 
 // The hero: one agent run, start to finish. The visitor asks for a study room in the composer,
@@ -144,7 +144,8 @@ export function AgentDemo() {
     const key = TARGET[shown];
     if (!site) return;
     if (!key) {
-      if (shown === "start") setCursor({ x: site.offsetWidth * 0.62, y: 140 });
+      // Beside the page's heading, where nothing sits under the cursor's name tag.
+      if (shown === "start") setCursor({ x: site.offsetWidth * 0.62, y: 104 });
       return;
     }
     const target = site.querySelector<HTMLElement>(`[data-t="${key}"]`);
@@ -293,7 +294,7 @@ export function AgentDemo() {
           </div>
 
           <div className="j-page ag-page" data-docked={started || undefined} data-driven={driving || undefined}>
-            <DitherFrame />
+            <AgentGlow />
             <div className="ag-doc">
               <h3>Lecture 14: Paging and TLBs</h3>
               <p>CS 3410 · notes</p>
