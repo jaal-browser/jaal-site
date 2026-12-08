@@ -33,8 +33,6 @@
   --pg-shape: #dedfda;
   /* Film grain, as in the app: brown specks from SVG noise, tiled. */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .14 0 0 0 0 .08 0 0 0 .62 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  /* How much of what is behind the window the chrome hides. The app's dial; 1 is solid. */
-  --win-a: 0.76;
   --danger: oklch(0.6 0.19 27);
   /* How long the agent's cursor takes to reach a target. What it changes waits this long. */
   --glide: 420ms;
@@ -87,16 +85,12 @@
   height: 100%;
   overflow: hidden;
   border-radius: 12px;
-  /* The app's look: grain over two or three washes of the space's color, over chrome that lets the
-     blurred desktop (here, the sky) through. */
+  /* Solid chrome with the app's film grain over two washes of the space's color. */
   background:
     var(--grain),
-    radial-gradient(85% 65% at 0% 0%, oklch(0.94 0.055 calc(var(--ha) + 40) / 0.9), transparent 64%),
-    radial-gradient(75% 60% at 100% 100%, oklch(0.87 0.075 calc(var(--ha) - 34) / 0.78), transparent 66%),
-    radial-gradient(70% 55% at 0% 100%, oklch(0.88 0.075 var(--ha) / 0.85), transparent 64%),
-    linear-gradient(180deg, oklch(0.955 0.016 var(--h) / var(--win-a)), oklch(0.915 0.026 var(--h) / var(--win-a)));
-  -webkit-backdrop-filter: blur(34px) saturate(1.5);
-  backdrop-filter: blur(34px) saturate(1.5);
+    radial-gradient(75% 60% at 100% 100%, oklch(0.87 0.07 calc(var(--ha) - 34) / 0.7), transparent 66%),
+    radial-gradient(70% 55% at 0% 100%, oklch(0.88 0.07 var(--ha) / 0.8), transparent 64%),
+    linear-gradient(180deg, var(--chrome-top), var(--chrome-bottom));
   box-shadow: 0 0 0 1px oklch(0.3 0.03 var(--h) / 0.2), inset 0 0 0 1px oklch(1 0 0 / 0.35), 0 24px 70px rgb(18 24 60 / 0.34), 0 4px 14px rgb(18 24 60 / 0.16);
   user-select: none;
   cursor: default;
@@ -329,18 +323,17 @@
 }
 /* The spaces you are not in sit back a little, as in the app. */
 .j-sp:not(.j-on) > :first-child {
-  opacity: 0.8;
+  opacity: 0.85;
 }
-.j-planet {
-  display: block;
+.j-spi {
+  display: grid;
+  place-items: center;
   flex: none;
-  overflow: visible;
-  filter: drop-shadow(0 1px 1.5px oklch(0.3 0.06 var(--sh, 42) / 0.28));
+  color: oklch(0.52 0.15 var(--sh));
 }
-.j-emoji {
-  display: block;
-  line-height: 1;
-  font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+.j-spi .j-ic {
+  width: 100%;
+  height: 100%;
 }
 .j-sp b {
   position: absolute;
@@ -373,17 +366,20 @@
   display: grid;
   place-items: center;
 }
-.j-glyph {
-  stroke: none;
+.j-tg {
+  color: var(--accent-ink);
 }
-/* In the bar above a page an agent drives, the glyph sits white on a tile of its own gradient. */
+.j-tg .j-ic {
+  stroke-width: 1.6;
+}
+/* In the bar above a page an agent drives, the glyph sits white on an accent tile. */
 .ag-bar .j-tg,
 .to-bar .j-tg {
   width: 22px;
   height: 22px;
   border-radius: 7px;
-  background: linear-gradient(135deg, #f6b44a, #d9572d 55%, #a5357c);
-  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.55), 0 1px 2px oklch(0.4 0.12 var(--ha) / 0.35);
+  background: var(--accent);
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.4), 0 1px 2px oklch(0.4 0.12 var(--ha) / 0.35);
   color: #fff;
 }
 .ag-bar .j-tg .j-ic,
@@ -391,32 +387,20 @@
   width: 14px;
   height: 14px;
 }
-.ag-bar .j-tg .j-glyph path,
-.to-bar .j-tg .j-glyph path {
-  fill: currentColor;
-}
 
-/* The glow on a page an agent is driving (Kit.tsx draws the image): 12 cells of 2px. */
+/* The glow on a page an agent is driving (Kit.tsx draws and animates the image): 14 cells of 3px. */
 .j-dither {
   position: absolute;
   inset: 0;
   z-index: 4;
-  border: 24px solid transparent;
-  border-image-slice: 12;
-  border-image-width: 24px;
+  border: 42px solid transparent;
+  border-image-slice: 14;
+  border-image-width: 42px;
   border-image-repeat: round;
   image-rendering: pixelated;
   pointer-events: none;
   opacity: 0;
   transition: opacity 320ms ease-out;
-}
-@keyframes j-breathe {
-  from {
-    opacity: 0.62;
-  }
-  to {
-    opacity: 1;
-  }
 }
 .j-fvw {
   position: relative;
@@ -636,14 +620,8 @@
   display: none;
 }
 .stage[data-narrow] .j-dither {
-  border-width: 12px;
-  border-image-width: 12px;
-}
-/* On a phone only a thin frame of chrome shows: solid, so no blur is paid for it. */
-.stage[data-narrow] .j-win {
-  --win-a: 1;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  border-width: 28px;
+  border-image-width: 28px;
 }
 .stage[data-narrow] .j-page {
   left: 8px;
@@ -876,7 +854,6 @@
 }
 .ag-page[data-driven] > .j-dither {
   opacity: 1;
-  animation: j-breathe 2.4s ease-in-out 320ms infinite alternate;
 }
 
 /* The site the agent drives: a made-up library's room booking form. */
@@ -1507,12 +1484,11 @@
   box-shadow: var(--card-shadow);
 }
 .to-page > .j-dither {
-  border-width: 12px;
-  border-image-width: 12px;
+  border-width: 28px;
+  border-image-width: 28px;
 }
 .to:not([data-mine]) .to-page > .j-dither {
   opacity: 1;
-  animation: j-breathe 2.4s ease-in-out infinite alternate;
 }
 .to-page .ag-field {
   margin-top: 8px;

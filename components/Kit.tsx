@@ -1,4 +1,5 @@
-import { useId, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useInView, useReducedMotion } from "@/lib/hooks";
 
 // Parts of the jaal window, drawn in HTML from the app's own design (the tokens and sizes in
 // app/kit.css come from the jaal repo's design kit). Every demo on the page is built from these.
@@ -42,6 +43,22 @@ const ICONS = {
     "M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15",
   ),
   stop: <rect x="4.2" y="4.2" width="7.6" height="7.6" rx="2" fill="currentColor" stroke="none" />,
+  // An agent's thread wears the agent's own pointer, the one that moves on the page it drives.
+  thread: (
+    <path
+      d="M3.2 2.4c-.4-.2-.9.2-.7.7l3.6 10.2c.2.5.9.5 1.1 0l1.5-3.7 3.7-1.5c.5-.2.5-.9 0-1.1z"
+      fill="currentColor"
+      stroke="none"
+    />
+  ),
+  book: lucide(
+    "M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z",
+  ),
+  code: lucide("M16 18l6-6-6-6M8 6l-6 6 6 6"),
+  home: lucide(
+    "M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+  ),
+  briefcase: lucide("M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"),
   broom: lucide(
     "M16 22l-1-4M19 13.99a1 1 0 0 0 1-1V12a2 2 0 0 0-2-2h-3a1 1 0 0 1-1-1V4a2 2 0 0 0-4 0v5a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2v.99a1 1 0 0 0 1 1M5 14h14l1.973 6.767A1 1 0 0 1 20 22H4a1 1 0 0 1-.973-1.233zM8 22l1-4",
   ),
@@ -80,30 +97,9 @@ const ICONS = {
   plug: <path d="M6 2.6v3M10 2.6v3M4.4 5.6h7.2v2.2a3.6 3.6 0 0 1-7.2 0zM8 11.4v2.2" />,
 } as const;
 
-export type IconName = keyof typeof ICONS | "thread";
-
-/** The mark for an agent's thread: two sparks in a warm gradient. In a colored tile it turns white (kit.css). */
-function ThreadGlyph({ className }: { className?: string }) {
-  const id = useId();
-  return (
-    <svg className={`j-ic j-glyph ${className ?? ""}`} viewBox="0 0 16 16" aria-hidden="true">
-      <defs>
-        <linearGradient id={id} x1="2" y1="2" x2="13" y2="14" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#f6b44a" />
-          <stop offset=".55" stopColor="#d9572d" />
-          <stop offset="1" stopColor="#a5357c" />
-        </linearGradient>
-      </defs>
-      <path
-        fill={`url(#${id})`}
-        d="M6.8 3.2c.5 3.4 2 4.9 5.6 5.6-3.6.7-5.1 2.2-5.6 5.6-.5-3.4-2-4.9-5.6-5.6 3.6-.7 5.1-2.2 5.6-5.6zM12.6.8c.2 1.5.9 2.2 2.4 2.4-1.5.2-2.2.9-2.4 2.4-.2-1.5-.9-2.2-2.4-2.4 1.5-.2 2.2-.9 2.4-2.4z"
-      />
-    </svg>
-  );
-}
+export type IconName = keyof typeof ICONS;
 
 export function Icon({ name, className }: { name: IconName; className?: string }) {
-  if (name === "thread") return <ThreadGlyph className={className} />;
   return (
     <svg className={`j-ic ${className ?? ""}`} viewBox="0 0 16 16" aria-hidden="true">
       {ICONS[name]}
@@ -211,85 +207,28 @@ export function UserCursor({ className }: { className?: string }) {
   );
 }
 
-export type Space = { name: string; hue: number; icon: string };
+export type Space = { name: string; hue: number; icon: IconName };
 
-// A space's icon is a planet in the space's color or an emoji, as in the app.
+// A space's icon is a line icon in the space's color, one of the three kinds the app offers.
 export const SPACES: Space[] = [
-  { name: "School", hue: 42, icon: "planet:ring" },
-  { name: "Dev", hue: 250, icon: "planet:bands" },
-  { name: "Personal", hue: 155, icon: "emoji:🌿" },
-  { name: "Work", hue: 300, icon: "planet:moon" },
+  { name: "School", hue: 42, icon: "book" },
+  { name: "Dev", hue: 250, icon: "code" },
+  { name: "Personal", hue: 155, icon: "home" },
+  { name: "Work", hue: 300, icon: "briefcase" },
 ];
 
-/** The app's planet drawing (crates/jaal-ui/src/space_icon.rs in the jaal repo), in the space's hue. */
-function Planet({ kind, hue, size }: { kind: string; hue: number; size: number }) {
-  const id = useId();
-  const [r, cx, cy] = kind === "moon" ? [5.6, 11, 13] : [6.6, 12, 12];
-  const tone = (lightness: number, chroma: number) => `oklch(${lightness} ${chroma} ${hue})`;
-  const ring = (front: boolean) => (
-    <g transform="rotate(-22 12 12)">
-      <ellipse
-        cx="12"
-        cy="12"
-        rx="10.8"
-        ry="3.1"
-        fill="none"
-        stroke={front ? tone(0.74, 0.12) : tone(0.7, 0.1)}
-        strokeOpacity={front ? 1 : 0.6}
-        strokeWidth="1.2"
-        clipPath={front ? `url(#${id}f)` : undefined}
-      />
-    </g>
-  );
+export function SpaceIcon({ space, size = 18 }: { space: Space; size?: number }) {
   return (
-    <svg className="j-planet" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <defs>
-        <radialGradient id={`${id}g`} cx=".35" cy=".3" r=".85">
-          <stop offset="0" stopColor={tone(0.94, 0.05)} />
-          <stop offset=".5" stopColor={tone(0.68, 0.14)} />
-          <stop offset="1" stopColor={tone(0.38, 0.1)} />
-        </radialGradient>
-        <clipPath id={`${id}c`}>
-          <circle cx={cx} cy={cy} r={r} />
-        </clipPath>
-        <clipPath id={`${id}f`}>
-          <rect x="0" y="12" width="24" height="12" />
-        </clipPath>
-      </defs>
-      {kind === "ring" ? ring(false) : null}
-      <circle cx={cx} cy={cy} r={r} fill={`url(#${id}g)`} />
-      {kind === "bands" ? (
-        <g clipPath={`url(#${id}c)`} stroke={tone(0.42, 0.1)} strokeOpacity=".55" strokeWidth="1.3" fill="none">
-          <path d="M4 10.2c3 1 13 1 16 0M4 13.6c3 1 13 1 16 0" />
-        </g>
-      ) : null}
-      {kind === "craters" ? (
-        <g fill={tone(0.42, 0.1)} fillOpacity=".45">
-          <circle cx="10" cy="10.2" r="1.4" />
-          <circle cx="14.4" cy="13.4" r="1" />
-          <circle cx="10.8" cy="15" r=".8" />
-        </g>
-      ) : null}
-      {kind === "moon" ? <circle cx="19" cy="5.4" r="2" fill={tone(0.86, 0.04)} /> : null}
-      {kind === "ring" ? ring(true) : null}
-    </svg>
+    <span className="j-spi" style={{ "--sh": space.hue, width: size, height: size } as CSSProperties}>
+      <Icon name={space.icon} />
+    </span>
   );
 }
 
-export function SpaceIcon({ space, size = 20 }: { space: Space; size?: number }) {
-  if (space.icon.startsWith("emoji:")) {
-    return (
-      <span className="j-emoji" style={{ fontSize: size * 0.8 }} aria-hidden="true">
-        {space.icon.slice(6)}
-      </span>
-    );
-  }
-  return <Planet kind={space.icon.slice(7)} hue={space.hue} size={size} />;
-}
-
-// The edge glow on a page an agent is driving: the accent color solid at the edge, thinning inward
-// in ordered-dither steps like the sky. Drawn once as a tiny SVG and tiled round the page as a
-// border image, so the corners and any size of page come for free.
+// The glow on a page an agent is driving: the accent color solid at the edge, thinning inward in
+// ordered-dither steps like the sky, with waves of it moving in from the edge. Each frame is a tiny
+// image (one pixel a cell) tiled round the page as a border image, so corners and any page size
+// come for free.
 const BAYER8 = [
   [0, 32, 8, 40, 2, 34, 10, 42],
   [48, 16, 56, 24, 50, 18, 58, 26],
@@ -300,26 +239,76 @@ const BAYER8 = [
   [15, 47, 7, 39, 13, 45, 5, 37],
   [63, 31, 55, 23, 61, 29, 53, 21],
 ];
-const DITHER_DEPTH = 12;
-function ditherFrame(color: string): string {
-  const size = DITHER_DEPTH * 2 + 8;
+const DITHER_DEPTH = 14;
+// The middle 8 cells are the tile each side repeats: one period of the pattern.
+const DITHER_SIZE = DITHER_DEPTH * 2 + 8;
+const DITHER_COLOR = "#d2602f";
+const DITHER_FRAMES = 16;
+const DITHER_WAVE = 8;
+
+function ditherLit(x: number, y: number, frame: number): boolean {
+  const fromEdge = Math.min(x, y, DITHER_SIZE - 1 - x, DITHER_SIZE - 1 - y);
+  if (fromEdge >= DITHER_DEPTH) return false;
+  if (fromEdge === 0) return true;
+  // Dense only near the edge, so the page under it stays readable.
+  const fade = Math.pow(1 - fromEdge / DITHER_DEPTH, 2.6);
+  const wave = 0.68 + 0.32 * Math.cos(2 * Math.PI * (fromEdge / DITHER_WAVE - frame / DITHER_FRAMES));
+  return fade * wave > (BAYER8[y % 8][x % 8] + 0.5) / 64;
+}
+
+/** One frame as an SVG: what the server sends, and what stays up when motion is reduced. */
+function ditherStill(): string {
   let cells = "";
-  for (let y = 0; y < size; y += 1) {
-    for (let x = 0; x < size; x += 1) {
-      const fromEdge = Math.min(x, y, size - 1 - x, size - 1 - y);
-      if (fromEdge >= DITHER_DEPTH) continue;
-      // The outermost row is solid; after it the color thins fast, so the page stays readable.
-      const strength = fromEdge === 0 ? 1 : 0.75 * Math.pow(1 - fromEdge / DITHER_DEPTH, 2);
-      if (strength > (BAYER8[y % 8][x % 8] + 0.5) / 64) cells += `M${x} ${y}h1v1h-1z`;
+  for (let y = 0; y < DITHER_SIZE; y += 1) {
+    for (let x = 0; x < DITHER_SIZE; x += 1) {
+      if (ditherLit(x, y, 0)) cells += `M${x} ${y}h1v1h-1z`;
     }
   }
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${size}' height='${size}' shape-rendering='crispEdges'><path fill='${color}' d='${cells}'/></svg>`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${DITHER_SIZE}' height='${DITHER_SIZE}' shape-rendering='crispEdges'><path fill='${DITHER_COLOR}' d='${cells}'/></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
-const DITHER_FRAME = ditherFrame("#d2602f");
+const DITHER_STILL = ditherStill();
+
+let ditherFrames: string[] | undefined;
+/** Every frame as a small PNG, drawn once in the browser. */
+function ditherAnimation(): string[] {
+  if (ditherFrames) return ditherFrames;
+  const canvas = document.createElement("canvas");
+  canvas.width = DITHER_SIZE;
+  canvas.height = DITHER_SIZE;
+  const pen = canvas.getContext("2d");
+  ditherFrames = [];
+  if (!pen) return ditherFrames;
+  pen.fillStyle = DITHER_COLOR;
+  for (let frame = 0; frame < DITHER_FRAMES; frame += 1) {
+    pen.clearRect(0, 0, DITHER_SIZE, DITHER_SIZE);
+    for (let y = 0; y < DITHER_SIZE; y += 1) {
+      for (let x = 0; x < DITHER_SIZE; x += 1) {
+        if (ditherLit(x, y, frame)) pen.fillRect(x, y, 1, 1);
+      }
+    }
+    ditherFrames.push(`url(${canvas.toDataURL("image/png")})`);
+  }
+  return ditherFrames;
+}
 
 export function DitherFrame() {
-  return <i className="j-dither" style={{ borderImageSource: DITHER_FRAME }} aria-hidden="true" />;
+  const ref = useRef<HTMLElement>(null);
+  const inView = useInView(ref, 0.05);
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    if (!inView || reduced) return;
+    const frames = ditherAnimation();
+    if (frames.length === 0) return;
+    let frame = 0;
+    // 11 frames a second, close to the sky's 12: chunky on purpose.
+    const timer = setInterval(() => {
+      frame = (frame + 1) % frames.length;
+      if (ref.current) ref.current.style.borderImageSource = frames[frame];
+    }, 90);
+    return () => clearInterval(timer);
+  }, [inView, reduced]);
+  return <i ref={ref} className="j-dither" style={{ borderImageSource: DITHER_STILL }} aria-hidden="true" />;
 }
 
 export function SideTop() {
@@ -367,7 +356,7 @@ export function SideFoot({ active = 0, badge, children }: { active?: number; bad
       <span className="j-spaces">
         {SPACES.map((space, index) => (
           <span key={space.name} className={`j-sp ${index === active ? "j-on" : ""}`} style={{ "--sh": space.hue } as CSSProperties}>
-            <SpaceIcon space={space} size={24} />
+            <SpaceIcon space={space} />
             {badge?.space === index ? <b>{badge.text}</b> : null}
           </span>
         ))}
