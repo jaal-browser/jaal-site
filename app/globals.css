@@ -419,6 +419,35 @@ kbd {
   border-radius: 5px;
 }
 
+.keys[data-wide] li {
+  grid-template-columns: 116px 1fr;
+}
+.vault-note {
+  margin-top: 20px;
+}
+.rules .small {
+  margin-top: 6px;
+}
+/* A second beat inside a section: a smaller heading over its own drawing. */
+.sub-block {
+  margin-top: clamp(56px, 8vw, 104px);
+}
+.panel .h3-big {
+  font-family: var(--font-display);
+  font-weight: 540;
+  font-variation-settings: "SOFT" 50, "opsz" 72;
+  font-size: clamp(26px, 3vw, 38px);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+/* Side by side, the three small drawings stand the same height, so the headings under them line up. */
+@media (min-width: 901px) {
+  .cards .vg {
+    min-height: 340px;
+  }
+}
+
 /* Rewind */
 .hint {
   margin-top: 20px;
@@ -527,10 +556,38 @@ kbd {
   color: #fff;
   font: 14px/22px ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
   overflow-wrap: anywhere;
+  /* A command that wraps continues under its first word, not under the prompt. */
+  padding-left: calc(14px + 2ch);
+  text-indent: -2ch;
 }
 .install::before {
   content: "$ ";
   color: #ff9d73;
+}
+
+.installs {
+  display: grid;
+  gap: 10px;
+  margin: 24px 0;
+}
+.installs .install {
+  margin: 0;
+}
+.agents-side {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.agents-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+}
+@media (max-width: 600px) {
+  .agents-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Questions */
@@ -850,7 +907,35 @@ kbd {
     border-top: 1px solid var(--edge);
   }
 }
+@media (max-width: 900px) {
+  /* Stacked, a card's words belong to the drawing above them, so the next card stands further off. */
+  .cards {
+    gap: 44px;
+  }
+}
 @media (max-width: 600px) {
+  /* A phone has no room for a box in a box in a box: the panel and the well give most of
+     their padding to what is inside them. */
+  .panel {
+    padding: 30px 20px;
+  }
+  .well {
+    padding: 10px;
+    border-radius: 20px;
+  }
+  /* One left edge all the way down, as the sections with a drawing beside them already have. */
+  .center {
+    align-items: flex-start;
+    text-align: left;
+  }
+  /* The two full windows run to the panel's edge, so they are drawn as large as the screen allows. */
+  .thd,
+  .rw {
+    margin-inline: -12px;
+  }
+  .install {
+    font-size: 13px;
+  }
   .tiles,
   .numbers {
     grid-template-columns: minmax(0, 1fr);

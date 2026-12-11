@@ -2,142 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useInView, useReducedMotion } from "@/lib/hooks";
-import { AgentCursor, AgentGlow, Fav, Favorites, FolderIcon, Icon, SideFoot, SideTop, SpaceIcon, SPACES, TabRow, UserCursor, type FavName } from "./Kit";
-import { Stage } from "./Stage";
-
-/* ------------------------------------------------------------------ Clean up */
-
-type Home = "trip" | "cs" | "dev" | "stay";
-const MESSY: Array<{ id: string; fav: FavName; title: string; home: Home }> = [
-  { id: "pr", fav: "gh", title: "Fix flaky login test · PR #214", home: "dev" },
-  { id: "flights", fav: "google", title: "Flights to Lisbon", home: "trip" },
-  { id: "lecture", fav: "notion", title: "Lecture 14: Paging and TLBs", home: "cs" },
-  { id: "lofi", fav: "yt", title: "Lo-fi beats to study to", home: "stay" },
-  { id: "loft", fav: "airbnb", title: "Alfama loft · Airbnb", home: "trip" },
-  { id: "deploys", fav: "vercel", title: "tally · Deployments", home: "dev" },
-  { id: "survey", fav: "arxiv", title: "A survey of TLB designs", home: "cs" },
-  { id: "map", fav: "maps", title: "Lisbon · Google Maps", home: "trip" },
-  { id: "shootdown", fav: "so", title: "What is a TLB shootdown?", home: "cs" },
-  { id: "inbox", fav: "gmail", title: "Inbox (3)", home: "stay" },
-  { id: "grid", fav: "mdn", title: "CSS grid layout · MDN", home: "dev" },
-];
-const CLEAN_ORDER: Home[] = ["trip", "cs", "stay"];
-const FOLDER_NAME: Partial<Record<Home, string>> = { trip: "Trip to Lisbon", cs: "CS 3410" };
-const MOVED = MESSY.filter((tab) => tab.home !== "stay").length;
-const SIDEBAR = { width: 300, height: 652 };
-
-// Where each row sits once Clean up has run: folders first, then what stayed in Today.
-function cleanRows() {
-  const rows = new Map<string, number>();
-  let row = 0;
-  for (const home of CLEAN_ORDER) {
-    if (FOLDER_NAME[home]) {
-      rows.set(`folder-${home}`, row);
-      row += 1;
-    }
-    for (const tab of MESSY.filter((candidate) => candidate.home === home)) {
-      rows.set(tab.id, row);
-      row += 1;
-    }
-  }
-  return rows;
-}
-const CLEAN_ROWS = cleanRows();
-
-export function CleanupDemo() {
-  const rootRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(rootRef, 0.5);
-  const [clean, setClean] = useState(false);
-  const [touched, setTouched] = useState(false);
-
-  // People who don't press the button still see it happen, once.
-  useEffect(() => {
-    if (!inView || touched || clean) return;
-    const timer = setTimeout(() => setClean(true), 1400);
-    return () => clearTimeout(timer);
-  }, [inView, touched, clean]);
-
-  const press = (next: boolean) => {
-    setTouched(true);
-    setClean(next);
-  };
-
-  return (
-    <div ref={rootRef} className="cu">
-      <Stage wide={SIDEBAR}>
-        <div className="j j-win cu-win">
-          <div className="j-side">
-            <div aria-hidden="true">
-              <SideTop />
-              <div className="j-url">
-                <span className="j-t">
-                  <b>github.com</b>/tally/pull/214
-                </span>
-              </div>
-              <Favorites count={3} />
-            </div>
-            <div className="j-divider">
-              <hr />
-              <button type="button" className="cu-go" data-hint={!clean && !touched ? "" : undefined} onClick={() => press(true)} disabled={clean}>
-                <Icon name="broom" />
-                Clean up
-              </button>
-              <span className="j-act" aria-hidden="true">
-                <Icon name="trash" />
-                Clear
-              </span>
-            </div>
-            <div className="cu-list" style={{ height: MESSY.length * 36 }} aria-hidden="true">
-              {CLEAN_ORDER.filter((home) => FOLDER_NAME[home]).map((home) => (
-                <div
-                  key={home}
-                  className="j-row cu-folder"
-                  data-on={clean || undefined}
-                  style={{ "--y": CLEAN_ROWS.get(`folder-${home}`), "--d": clean ? "260ms" : "0ms" } as CSSProperties}
-                >
-                  <FolderIcon open />
-                  <span className="j-t">{FOLDER_NAME[home]}</span>
-                  <span className="j-n">3</span>
-                </div>
-              ))}
-              {MESSY.map((tab, index) => {
-                const gone = clean && tab.home === "dev";
-                const row = clean && !gone ? CLEAN_ROWS.get(tab.id)! : index;
-                return (
-                  <div
-                    key={tab.id}
-                    className="j-row"
-                    data-kid={clean && FOLDER_NAME[tab.home] ? "" : undefined}
-                    data-gone={gone || undefined}
-                    style={{ "--y": row, "--d": clean ? `${index * 34}ms` : "0ms" } as CSSProperties}
-                  >
-                    <Fav site={tab.fav} />
-                    <span className="j-t">{tab.title}</span>
-                  </div>
-                );
-              })}
-            </div>
-            <span className="j-grow" />
-            <div aria-hidden="true">
-              <SideFoot badge={clean ? { space: 1, text: "+3" } : undefined} />
-            </div>
-          </div>
-          <div className="cu-toast" data-on={clean || undefined}>
-            Moved {MOVED} tabs
-            <button type="button" onClick={() => press(false)} tabIndex={clean ? 0 : -1}>
-              Undo
-            </button>
-          </div>
-        </div>
-      </Stage>
-      <p className="sr-only" role="status">
-        {clean
-          ? `Clean up moved ${MOVED} of 11 tabs: three into a new Trip to Lisbon folder, three into a CS 3410 folder and three to the Dev space. Two stayed in Today.`
-          : "Eleven unsorted tabs in Today."}
-      </p>
-    </div>
-  );
-}
+import { AgentCursor, AgentGlow, Fav, Icon, SpaceIcon, SPACES, TabRow, UserCursor, type FavName } from "./Kit";
 
 /* ------------------------------------------------------- Approve, take over, sign in */
 
@@ -157,26 +22,35 @@ export function ApproveVignette() {
   return (
     <div className="j vg">
       {state === "ask" ? (
-        <div className="ap">
-          <p className="ap-title">
-            <Fav site="gh" />
-            Sol wants to post this comment
+        <div className="ap ask">
+          <p className="ask-from">
+            <Fav site="chatgpt" size={14} />
+            <b>Sol</b>
+            Fix the flaky login test
           </p>
-          <dl className="ap-facts">
-            <dt>Site</dt>
-            <dd>github.com, signed in as maya23</dd>
+          <p className="ask-q">
+            Press <span className="ask-btn">Comment</span> on github.com?
+          </p>
+          <p className="ask-sub">Nothing has been sent yet.</p>
+          <dl className="ask-facts">
             <dt>Where</dt>
             <dd>tally · PR #214</dd>
             <dt>Text</dt>
             <dd>Rebased on main. The login test passes now.</dd>
+            <dt>As</dt>
+            <dd>maya23</dd>
           </dl>
+          <p className="ask-note">
+            <Icon name="lock" />
+            Asks again if anything changes
+          </p>
           <div className="ap-acts">
-            <button type="button" className="j-btn j-primary" onClick={() => setState("sent")}>
-              Approve once
-            </button>
             <span className="j-grow" />
             <button type="button" className="j-btn j-ghost" onClick={() => setState("denied")}>
               Deny
+            </button>
+            <button type="button" className="j-btn j-primary" onClick={() => setState("sent")}>
+              Approve
             </button>
           </div>
         </div>
@@ -227,41 +101,60 @@ export function TakeOverVignette() {
   );
 }
 
+const ACCOUNTS: Array<{ name: string; from: string; fav?: FavName }> = [
+  { name: "maya23", from: "Saved in jaal" },
+  { name: "maya-work", from: "From 1Password", fav: "onepassword" },
+];
+const SCOPES = ["Once", "This thread", "Always here"];
+const SCOPE_SAYS: Record<string, string> = {
+  Once: "This one sign-in. The next one asks again.",
+  "This thread": "Until this thread ends, two hours at most.",
+  "Always here": "On github.com, until 30 days go by unused.",
+};
+
 export function SignInVignette() {
   const [state, setState] = useState<"pick" | "hello" | "done">("pick");
   const [account, setAccount] = useState("maya23");
+  const [scope, setScope] = useState("Once");
   useEffect(() => {
     if (state === "pick") return;
     const timer = setTimeout(() => setState(state === "hello" ? "done" : "pick"), state === "hello" ? 1300 : 4200);
     return () => clearTimeout(timer);
   }, [state]);
-  const pick = (name: string) => {
-    setAccount(name);
-    setState("hello");
-  };
   return (
     <div className="j vg">
       <div className="si">
-        <div className="si-head">
-          <Fav site="gh" />
-          {state === "done" ? `Signed in as ${account}` : "Sol needs to sign in to github.com"}
-        </div>
         {state === "pick" ? (
           <>
-            <button type="button" className="si-acct" onClick={() => pick("maya23")}>
-              <Icon name="lock" />
-              <span>
-                maya23<small>Saved in jaal</small>
+            <div className="si-top">
+              <p className="ask-q">Sign in to github.com?</p>
+              <p className="ask-sub">jaal types the password. Sol only hears that you&apos;re signed in.</p>
+            </div>
+            <div role="radiogroup" aria-label="Account">
+              {ACCOUNTS.map((item) => (
+                <button key={item.name} type="button" className="si-acct" role="radio" aria-checked={account === item.name} onClick={() => setAccount(item.name)}>
+                  {item.fav ? <Fav site={item.fav} /> : <Icon name="key" />}
+                  <span>
+                    {item.name}
+                    <small>{item.from}</small>
+                  </span>
+                  {account === item.name ? <Icon name="check" className="si-on" /> : null}
+                </button>
+              ))}
+            </div>
+            <div className="si-foot">
+              <span className="va-seg" role="radiogroup" aria-label="How long this yes lasts">
+                {SCOPES.map((item) => (
+                  <button key={item} type="button" role="radio" aria-checked={scope === item} onClick={() => setScope(item)}>
+                    {item}
+                  </button>
+                ))}
               </span>
-              <span className="j-key">Use</span>
-            </button>
-            <button type="button" className="si-acct" onClick={() => pick("maya-work")}>
-              <Fav site="onepassword" />
-              <span>
-                maya-work<small>From 1Password</small>
-              </span>
-              <span className="j-key">Use</span>
-            </button>
+              <button type="button" className="j-btn j-primary" onClick={() => setState("hello")}>
+                <Icon name="face" />
+                Sign in
+              </button>
+            </div>
           </>
         ) : state === "hello" ? (
           <div className="si-wait" role="status">
@@ -270,7 +163,8 @@ export function SignInVignette() {
           </div>
         ) : (
           <div className="si-done" role="status">
-            <span>jaal filled the form itself. The model got one line back:</span>
+            <b>Signed in as {account}</b>
+            <span>{SCOPE_SAYS[scope]} The model got one line back:</span>
             <code>sign_in → signed_in</code>
           </div>
         )}
@@ -303,7 +197,12 @@ const BANGS: Record<string, [FavName, string]> = {
 };
 const QUESTION = /\?$|^(what|how|why|which|who|when|where|compare|summarize|explain|find|book|is|are|can|should|does|do)\s/i;
 const COMMAND = /^(move|close|pin|clean|mute|new space|split|archive)\b/i;
-const EXAMPLES = ["git", "!yt lofi beats", "which of these plans is cheaper?", "move this tab to dev"];
+const THREADS: Array<[string, FavName]> = [
+  ["Index fund growth", "chatgpt"],
+  ["Book a study room", "chatgpt"],
+  ["File the favicon bug", "claude"],
+];
+const EXAMPLES = ["git", "!yt lofi beats", "index fund", "which of these plans is cheaper?", "move this tab to dev"];
 
 type Result = { icon: ReactNode; text: ReactNode; kind: string };
 const threadIcon = (
@@ -320,11 +219,14 @@ function resultsFor(raw: string): Result[] {
     return [
       { icon: <Fav site="notion" />, text: "Lecture 14: Paging and TLBs", kind: "Switch to tab" },
       { icon: <Fav site="gh" />, text: "Fix flaky login test · PR #214", kind: "Switch to tab" },
-      { icon: <Icon name="library" />, text: "Library", kind: "Open" },
+      { icon: <Fav site="chatgpt" />, text: "Index fund growth", kind: "Thread" },
     ];
   }
   const search: Result = { icon: <Fav site="google" />, text: `Search Google for ${quote(text)}`, kind: "Search" };
-  const ask: Result = { icon: threadIcon, text: <><b>Ask Sol</b> {quote(text)}</>, kind: "Ctrl ↵" };
+  const ask: Result = { icon: threadIcon, text: <><b>New thread</b> {quote(text)}</>, kind: "Ctrl ↵" };
+  if (/^(new )?thread$/i.test(text)) return [{ icon: threadIcon, text: <b>New thread</b>, kind: "Open" }, search];
+  const thread = text.length >= 3 ? THREADS.find(([title]) => title.toLowerCase().includes(text.toLowerCase())) : undefined;
+  if (thread) return [{ icon: <Fav site={thread[1]} />, text: <b>{thread[0]}</b>, kind: "Switch to thread" }, ask, search];
 
   const bang = /^!(\w+)\s*(.*)$/.exec(text);
   if (bang && BANGS[bang[1].toLowerCase()]) {
@@ -413,7 +315,7 @@ export function ComposerDemo() {
             id={inputId}
             className="cb-input"
             value={text}
-            placeholder="A site, a search, a question, a command"
+            placeholder="A site, a tab, a thread, a question"
             autoComplete="off"
             autoCapitalize="none"
             autoCorrect="off"
@@ -427,10 +329,6 @@ export function ComposerDemo() {
               if (event.key === "Enter" && text.trim() !== "") setFired(true);
             }}
           />
-          <span className="j-chip">
-            Sol
-            <Icon name="chevd" />
-          </span>
         </div>
         <div aria-live={touched ? "polite" : "off"}>
           {results.map((result, index) => (
@@ -443,7 +341,7 @@ export function ComposerDemo() {
         </div>
         <div className="co-foot">
           <span>↵ does the first row</span>
-          <span>Ctrl+↵ asks Sol</span>
+          <span>Ctrl+↵ starts a thread</span>
         </div>
       </div>
       <div className="cb-tries">
@@ -460,94 +358,6 @@ export function ComposerDemo() {
             {example}
           </button>
         ))}
-      </div>
-    </div>
-  );
-}
-
-/* ---------------------------------------------------------------- Terminal */
-
-const SESSION: Array<[string, string, number]> = [
-  ["te-mut", "# Claude Code is fixing a login test. It checks the page in jaal.", 300],
-  ["te-cmd", "jaal open localhost:3000/login", 900],
-  ["te-mut", 't1 page "Sign in · Tally"   settled 310 ms', 420],
-  ["", 'e1 heading "Welcome back" l1', 80],
-  ["", 'e2 textbox "Email" focused', 80],
-  ["", 'e3 textbox "Password" password', 80],
-  ["", 'e4 button "Sign in"', 80],
-  ["te-cmd", "jaal sign-in t1", 1000],
-  ["te-say", "signed_in  maya23@olin.edu", 620],
-  ["te-cmd", 'jaal find t1 "Problem Set 6"', 1000],
-  ["te-add", 'e62 link "Problem Set 6 · due Friday"', 420],
-  ["te-cmd", "jaal done", 1000],
-  ["te-mut", "session ended · 1 tab released", 320],
-];
-
-export function TerminalDemo() {
-  const rootRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(rootRef, 0.4);
-  const reduced = useReducedMotion();
-  const [count, setCount] = useState(0);
-  const shown = reduced ? SESSION.length : count;
-
-  useEffect(() => {
-    if (!inView || reduced || count >= SESSION.length) return;
-    const timer = setTimeout(() => setCount(count + 1), SESSION[count][2]);
-    return () => clearTimeout(timer);
-  }, [inView, reduced, count]);
-
-  return (
-    <div ref={rootRef} className="te">
-      <div className="te-top">
-        <Fav site="claude" size={14} />
-        Claude Code · ~/dev/tally
-      </div>
-      <pre className="te-body" aria-label="A terminal session where a coding agent uses the jaal command">
-        {SESSION.slice(0, shown).map(([tone, line]) => (
-          <span key={line} className={tone}>
-            {line}
-          </span>
-        ))}
-        {shown < SESSION.length ? <span className="te-cmd"><i className="j-caret" /></span> : null}
-      </pre>
-    </div>
-  );
-}
-
-export function PairingCard() {
-  const [state, setState] = useState<"ask" | "paired">("ask");
-  useReset(state, "ask", setState, 3600);
-  return (
-    <div className="j">
-      <div className="pair">
-        <p className="ap-title">
-          <Fav site="claude" />
-          {state === "ask" ? "Claude Code wants to use jaal" : "Claude Code is paired"}
-        </p>
-        <dl className="ap-facts">
-          <dt>Works in</dt>
-          <dd>The Agents space, its own profile</dd>
-          <dt>Can</dt>
-          <dd>Read and act, on any site</dd>
-          <dt>Until</dt>
-          <dd>30 days without use</dd>
-        </dl>
-        {state === "ask" ? (
-          <div className="ap-acts">
-            <button type="button" className="j-btn j-primary" onClick={() => setState("paired")}>
-              Approve
-            </button>
-            <span className="j-grow" />
-            <button type="button" className="j-btn j-ghost" disabled>
-              Change
-            </button>
-          </div>
-        ) : (
-          <p className="vg-result" role="status">
-            <Icon name="check" />
-            Asked once. Its sessions show up as threads.
-          </p>
-        )}
       </div>
     </div>
   );
@@ -606,9 +416,7 @@ export function AiSwitchTile() {
           <div className="j-fold" data-on={on || undefined}>
             <div>
               <div className="j-row j-thread">
-                <span className="j-tg">
-                  <Icon name="thread" />
-                </span>
+                <Fav site="chatgpt" />
                 <span className="j-t">Book a study room</span>
                 <Icon name="check" />
               </div>

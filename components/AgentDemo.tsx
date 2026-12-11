@@ -61,7 +61,7 @@ const SLOTS: Array<[string, boolean]> = [
 ];
 
 const WIDE = { width: 1200, height: 720 };
-const NARROW = { width: 440, height: 680, below: 620 };
+const NARROW = { width: 400, height: 680, below: 760 };
 
 function Typed({ text, run, onDone }: { text: string; run: boolean; onDone: () => void }) {
   const [count, setCount] = useState(0);
@@ -175,7 +175,7 @@ export function AgentDemo() {
         A demo of jaal. Someone types &quot;{PROMPT}&quot; into the address bar and presses Ctrl and Enter. A thread appears in
         the sidebar and the agent opens the library&apos;s booking page in its own tab. It picks Thursday, 4:00 PM, two hours
         and Room 204, and types a name. At the Reserve button the browser stops it and shows a card with the site, the account
-        and the details, with three choices: Approve once, Take over and Deny. After approval the page confirms the room.
+        and the details, with three choices: Approve, Take over and Deny. After approval the page confirms the room.
       </figcaption>
       <Stage wide={WIDE} narrow={NARROW}>
         <div className="j j-win ag-win" data-phase={shown} aria-hidden="true">
@@ -224,9 +224,7 @@ export function AgentDemo() {
             <div className="j-fold" data-on={started || undefined}>
               <div>
                 <div className="j-row j-thread">
-                  <span className="j-tg">
-                    <Icon name="thread" />
-                  </span>
+                  <Fav site="chatgpt" />
                   <span className="j-t">Book a study room</span>
                   {status}
                 </div>
@@ -405,17 +403,17 @@ export function AgentDemo() {
                       onPointerEnter={() => setDeciding(true)}
                       onPointerLeave={() => setDeciding(false)}
                     >
-                      <p className="ap-title">
-                        <Fav site="olin" />
-                        Sol wants to send this reservation
+                      <p className="ask-q">
+                        Press <span className="ask-btn">Reserve room</span> on library.olin.edu?
                       </p>
-                      <dl className="ap-facts">
-                        <dt>Site</dt>
-                        <dd>library.olin.edu, signed in as maya23</dd>
+                      <p className="ask-sub">Nothing has been sent yet.</p>
+                      <dl className="ask-facts">
                         <dt>Room</dt>
-                        <dd>204 · Thu, Dec 10 · 4:00 to 6:00 PM</dd>
-                        <dt>Name</dt>
-                        <dd>CS 3410 study group</dd>
+                        <dd>204 · 6 seats, whiteboard</dd>
+                        <dt>When</dt>
+                        <dd>Thu, Dec 10 · 4:00 to 6:00 PM</dd>
+                        <dt>As</dt>
+                        <dd>maya23</dd>
                       </dl>
                       <div className="ap-acts">
                         <button
@@ -424,7 +422,7 @@ export function AgentDemo() {
                           tabIndex={-1}
                           onClick={() => go("done")}
                         >
-                          Approve once
+                          Approve
                         </button>
                         <button type="button" className="j-btn" tabIndex={-1} onClick={() => go("mine")}>
                           Take over
@@ -475,7 +473,7 @@ export function AgentDemo() {
                   <Icon name="thread" />
                 </span>
                 <span className="j-t">
-                  <b>Ask Sol</b> to do this
+                  <b>New thread</b>
                 </span>
                 <span className="j-key">Ctrl</span>
                 <span className="j-key">↵</span>
@@ -486,13 +484,8 @@ export function AgentDemo() {
                 <span className="co-kind">Search</span>
               </div>
               <div className="co-foot">
-                <span>↵ Open</span>
-                <span>Ctrl+↵ Ask Sol</span>
-                <span className="j-grow" />
-                <span className="j-chip">
-                  Sol
-                  <Icon name="chevd" />
-                </span>
+                <span>↵ does the first row</span>
+                <span>Ctrl+↵ starts a thread</span>
               </div>
             </div>
           </div>

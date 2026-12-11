@@ -108,7 +108,7 @@ const STRETCHES: Stretch[] = [
 const HOURS = [8, 10, 12, 14, 16, 18, 20, 22];
 const START_AT = at(15, 40);
 const WIDE = { width: 1080, height: 600 };
-const NARROW = { width: 440, height: 600, below: 620 };
+const NARROW = { width: 400, height: 600, below: 760 };
 
 const place = (minutes: number) => `${((minutes - DAY_FROM) / (DAY_TO - DAY_FROM)) * 100}%`;
 
@@ -179,17 +179,19 @@ export function RewindDemo() {
   };
 
   return (
-    <div ref={rootRef}>
+    <div ref={rootRef} className="rw">
       <Stage wide={WIDE} narrow={NARROW}>
         <div className="j j-win rw-win">
           <div className="j-page">
             <div className="rw-tabs" aria-hidden="true">
               <span>History</span>
+              <span>Archive</span>
               <span className="j-on">Rewind</span>
               <span>Later</span>
-              <span>Saved</span>
               <span>Downloads</span>
-              <span className="rw-rec">Recording on this device</span>
+              <span className="rw-rec">
+                Recording<i> on this device</i>
+              </span>
             </div>
 
             <div className="rw-moment" key={index} style={{ "--sh": space.hue } as CSSProperties}>

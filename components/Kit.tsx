@@ -78,6 +78,26 @@ const ICONS = {
   ),
   shield: <path d="M8 2.5 3.6 4.2v3.5c0 2.9 1.8 4.8 4.4 5.8 2.6-1 4.4-2.9 4.4-5.8V4.2z" />,
   plug: <path d="M6 2.6v3M10 2.6v3M4.4 5.6h7.2v2.2a3.6 3.6 0 0 1-7.2 0zM8 11.4v2.2" />,
+  chevr: <path d="M6.4 4 10.4 8l-4 4" />,
+  eye: (
+    <>
+      <path d="M1.8 8s2.2-4.2 6.2-4.2S14.2 8 14.2 8s-2.2 4.2-6.2 4.2S1.8 8 1.8 8z" />
+      <circle cx="8" cy="8" r="1.9" />
+    </>
+  ),
+  key: (
+    <>
+      <circle cx="5.2" cy="10.8" r="2.6" />
+      <path d="m7.1 8.9 5.5-5.5M10.4 5.6l1.8 1.8" />
+    </>
+  ),
+  send: <path d="M8 12.6V3.6M4.2 7.2 8 3.4l3.8 3.8" />,
+  bot: (
+    <>
+      <rect x="2.8" y="5.6" width="10.4" height="7.2" rx="2" />
+      <path d="M8 5.6V3.4M6 8.6v1.2M10 8.6v1.2" />
+    </>
+  ),
 } as const;
 
 export type IconName = keyof typeof ICONS | "thread";

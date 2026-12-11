@@ -2,17 +2,10 @@ import type { CSSProperties } from "react";
 import { AgentDemo } from "@/components/AgentDemo";
 import { DayRail } from "@/components/DayRail";
 import { DaySky } from "@/components/DaySky";
-import {
-  AiSwitchTile,
-  ApproveVignette,
-  CleanupDemo,
-  ComposerDemo,
-  PairingCard,
-  SignInVignette,
-  SpacesTile,
-  TakeOverVignette,
-  TerminalDemo,
-} from "@/components/Demos";
+import { OutsideGroups, PairingCard, TerminalDemo, VaultDemo } from "@/components/AgentAccess";
+import { CleanupDemo } from "@/components/CleanupDemo";
+import { AiSwitchTile, ApproveVignette, ComposerDemo, SignInVignette, SpacesTile, TakeOverVignette } from "@/components/Demos";
+import { ThreadDemo } from "@/components/ThreadDemo";
 import { RewindDemo } from "@/components/RewindDemo";
 import { WaitlistForm } from "@/components/WaitlistForm";
 import { Wordmark } from "@/components/Wordmark";
@@ -45,6 +38,10 @@ const QUESTIONS: Array<[string, string]> = [
     "No. jaal fills logins itself, from your saved passwords or from 1Password. The model is told only whether the sign-in worked.",
   ],
   [
+    "Can my coding agent use my logins?",
+    "Only the ones you allow. In its own Agent profile, a saved login fills without asking. In your own profiles jaal asks first, with Windows Hello. Payment cards ask every time, and a login never fills on a site it wasn't saved for.",
+  ],
+  [
     "Where does Rewind keep what I saw?",
     "On your computer, in your profile folder. Nothing syncs. It is off until you turn it on, and it never records private windows, what you type, or pages with a password or payment field.",
   ],
@@ -54,7 +51,7 @@ const QUESTIONS: Array<[string, string]> = [
   ],
   [
     "Is all of this finished?",
-    "No. The browser, spaces, threads and Clean up run today. Browser use, Rewind and the command for coding agents are being built now, in the open on GitHub. Joining the waitlist is how you hear when there is a build to try.",
+    "No. The browser, spaces, threads, Clean up and the jaal command run today. Browser use, the vault's rules for agents, MCP and Rewind are being built now, in the open on GitHub. Joining the waitlist is how you hear when there is a build to try.",
   ],
   [
     "What does the name mean?",
@@ -123,7 +120,8 @@ export default function Page() {
               <h2 id="clean-up-title">Yesterday&apos;s tabs, sorted in one click.</h2>
               <p className="body">
                 Clean up reads what each tab is about and files it. Trip tabs go into a trip folder, work tabs go to your work
-                space. It moves them straight away and leaves you one Undo.
+                space, second copies go to the archive. Today&apos;s line says what it did and opens into every move, each with
+                its own Put back.
               </p>
               <div className="rules">
                 <p className="rules-title">You write the rules in your own words</p>
@@ -132,6 +130,7 @@ export default function Page() {
                   <li>Anything for a trip gets its own folder.</li>
                   <li>Leave my music where it is.</li>
                 </ul>
+                <p className="small">Want to see the moves before they happen? Turn on Ask first.</p>
               </div>
             </div>
             <div className="well">
@@ -154,9 +153,9 @@ export default function Page() {
           <div className="cards">
             <div className="card">
               <ApproveVignette />
-              <h3>It asks at the button</h3>
+              <h3>It asks before it sends</h3>
               <p className="small">
-                You see the site, the account and exactly what is being sent. Approve it once, take over, or deny it.
+                The question opens in the thread and over the tab itself: the site, the account and exactly what is being sent.
               </p>
             </div>
             <div className="card">
@@ -170,9 +169,42 @@ export default function Page() {
               <SignInVignette />
               <h3>It never sees a password</h3>
               <p className="small">
-                jaal signs in for it, from your saved logins or 1Password, after Windows Hello. Codes and passkeys stay with
-                you.
+                jaal signs in for it, after Windows Hello, and you choose how long that yes lasts. Codes and passkeys stay
+                with you.
               </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="panel" id="vault" data-clock="11:40" data-label="The vault" aria-labelledby="vault-title">
+          <div className="split">
+            <div>
+              <Kicker time="11:40 AM" clock="11:40">
+                The vault
+              </Kicker>
+              <h2 id="vault-title">Agents use your logins. They never see them.</h2>
+              <p className="body">
+                An agent asks jaal to sign in. jaal fills the page itself, from your saved logins or 1Password, and tells the
+                agent one word. You set what fills without asking, per profile and per login.
+              </p>
+              <ul className="keys" data-wide>
+                <li>
+                  <kbd>Once</kbd>
+                  <span>one sign-in, within five minutes</span>
+                </li>
+                <li>
+                  <kbd>This thread</kbd>
+                  <span>until the thread ends, two hours at most</span>
+                </li>
+                <li>
+                  <kbd>Always here</kbd>
+                  <span>one site and account, until 30 days go by unused</span>
+                </li>
+              </ul>
+              <p className="small vault-note">Every yes goes through Windows Hello, and every fill is kept in a 30-day log.</p>
+            </div>
+            <div className="well">
+              <VaultDemo />
             </div>
           </div>
         </section>
@@ -185,8 +217,8 @@ export default function Page() {
               </Kicker>
               <h2 id="threads-title">One box for where to go and what to get done.</h2>
               <p className="body">
-                Type a site and it opens. Type a question and it becomes a thread: an agent that sits in the sidebar beside your
-                tabs and works with the pages you hand it.
+                Type a site and it opens. Type the name of a tab or a thread and you are there. Type a question and it becomes
+                a thread: an agent that sits in the sidebar beside your tabs.
               </p>
               <ul className="keys">
                 <li>
@@ -198,10 +230,6 @@ export default function Page() {
                   <span>turns what you typed into a thread</span>
                 </li>
                 <li>
-                  <kbd>@</kbd>
-                  <span>hands it tabs you already have open</span>
-                </li>
-                <li>
                   <kbd>!yt</kbd>
                   <span>searches one site directly</span>
                 </li>
@@ -211,6 +239,15 @@ export default function Page() {
               <ComposerDemo />
             </div>
           </div>
+          <div className="center sub-block">
+            <h3 className="h3-big">A thread is a page you can read.</h3>
+            <p className="body">
+              The question, each step the agent took, and an answer with its sources. The tabs it opened sit under the thread in
+              your sidebar. Hand it more with <kbd>@</kbd>, and pick any model on your ChatGPT or Claude plan.
+            </p>
+          </div>
+          <ThreadDemo />
+          <p className="hint">Press the model button to change the model and how hard it thinks.</p>
         </section>
 
         <section className="panel" id="rewind" data-clock="15:40" data-label="Rewind" aria-labelledby="rewind-title">
@@ -262,7 +299,7 @@ export default function Page() {
             </div>
             <div className="tile">
               <ul className="chips">
-                {["History", "Archive", "Rewind", "Later", "Saved", "Downloads"].map((name) => (
+                {["History", "Archive", "Rewind", "Later", "Downloads"].map((name) => (
                   <li key={name}>{name}</li>
                 ))}
               </ul>
@@ -302,13 +339,26 @@ export default function Page() {
               </Kicker>
               <h2 id="agents-title">Your coding agent gets a real browser.</h2>
               <p className="body">
-                Claude Code and Codex drive jaal with one command, or over MCP. They read a page as a few lines of text instead
-                of screenshots, and they work in a separate profile with its own cookies.
+                Claude Code and Codex drive jaal with one command, or over MCP. They hand jaal a whole task or run a script
+                against their own tabs, in a separate profile with its own cookies. A key you give them can be typed into a
+                page, and never read back.
               </p>
-              <code className="install">jaal skills install --target claude-code</code>
+              <div className="installs">
+                <code className="install">jaal skills install --target claude-code</code>
+                <code className="install">claude mcp add --scope user jaal -- jaal mcp</code>
+              </div>
               <PairingCard />
             </div>
-            <TerminalDemo />
+            <div className="agents-side">
+              <TerminalDemo />
+              <div className="agents-groups">
+                <OutsideGroups />
+                <p className="small">
+                  Each outside session is one group in your sidebar. The conversation stays in the app you started it from, and
+                  anything that needs your OK asks over the tab.
+                </p>
+              </div>
+            </div>
           </div>
         </section>
 
