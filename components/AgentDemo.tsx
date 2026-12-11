@@ -61,7 +61,7 @@ const SLOTS: Array<[string, boolean]> = [
 ];
 
 const WIDE = { width: 1200, height: 720 };
-const NARROW = { width: 440, height: 680, below: 620 };
+const NARROW = { width: 400, height: 680, below: 760 };
 
 function Typed({ text, run, onDone }: { text: string; run: boolean; onDone: () => void }) {
   const [count, setCount] = useState(0);

@@ -145,12 +145,20 @@ export function TerminalDemo() {
         Claude Code · ~/dev/tally
       </div>
       <pre className="te-body" aria-label="A terminal session where a coding agent uses the jaal command">
-        {SESSION.slice(0, shown).map(([tone, line]) => (
-          <span key={line} className={tone}>
-            {line}
-          </span>
-        ))}
-        {shown < SESSION.length ? <span className="te-cmd"><i className="j-caret" /></span> : null}
+        {/* Lines still to come are in the page but not painted, so the box is its full height
+            from the start and nothing under it moves while the session types out. */}
+        {SESSION.map(([tone, line], index) =>
+          index < shown ? (
+            <span key={line} className={tone}>
+              {line}
+            </span>
+          ) : (
+            <span key={line} className={`${tone} te-wait`} aria-hidden="true">
+              {index === shown ? <i className="j-caret" /> : null}
+              <span>{line}</span>
+            </span>
+          ),
+        )}
       </pre>
     </div>
   );

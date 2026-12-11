@@ -109,6 +109,8 @@
   color: var(--note);
   font-weight: 500;
   text-shadow: var(--note-halo);
+  /* On a small phone the note takes two lines; this keeps one word from sitting alone. */
+  text-wrap: balance;
 }
 .note[data-error="true"] {
   color: var(--note-error);

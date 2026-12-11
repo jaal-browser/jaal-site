@@ -37,7 +37,7 @@ const LAST = STEPS.length + 2;
 const HOLD = [900, 1000, 1100, 1000, 1100, 900, 5200];
 
 const WIDE = { width: 1120, height: 660 };
-const NARROW = { width: 440, height: 640, below: 620 };
+const NARROW = { width: 400, height: 640, below: 760 };
 
 export function ThreadDemo() {
   const rootRef = useRef<HTMLDivElement>(null);
