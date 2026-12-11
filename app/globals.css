@@ -419,6 +419,33 @@ kbd {
   border-radius: 5px;
 }
 
+.keys[data-wide] li {
+  grid-template-columns: 116px 1fr;
+}
+.vault-note {
+  margin-top: 20px;
+}
+.rules .small {
+  margin-top: 6px;
+}
+/* A second beat inside a section: a smaller heading over its own drawing. */
+.sub-block {
+  margin-top: clamp(56px, 8vw, 104px);
+}
+.panel .h3-big {
+  font-family: var(--font-display);
+  font-weight: 540;
+  font-variation-settings: "SOFT" 50, "opsz" 72;
+  font-size: clamp(26px, 3vw, 38px);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+/* The three small drawings stand the same height, so the headings under them line up. */
+.cards .vg {
+  min-height: 340px;
+}
+
 /* Rewind */
 .hint {
   margin-top: 20px;
@@ -531,6 +558,31 @@ kbd {
 .install::before {
   content: "$ ";
   color: #ff9d73;
+}
+
+.installs {
+  display: grid;
+  gap: 10px;
+  margin: 24px 0;
+}
+.installs .install {
+  margin: 0;
+}
+.agents-side {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.agents-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+}
+@media (max-width: 600px) {
+  .agents-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Questions */

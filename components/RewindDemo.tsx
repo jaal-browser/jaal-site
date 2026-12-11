@@ -185,9 +185,9 @@ export function RewindDemo() {
           <div className="j-page">
             <div className="rw-tabs" aria-hidden="true">
               <span>History</span>
+              <span>Archive</span>
               <span className="j-on">Rewind</span>
               <span>Later</span>
-              <span>Saved</span>
               <span>Downloads</span>
               <span className="rw-rec">Recording on this device</span>
             </div>

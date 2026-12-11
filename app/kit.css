@@ -1269,8 +1269,8 @@
 .ag-ask[data-auto="1"] .ag-ucur,
 .ag-ask[data-auto="2"] .ag-ucur {
   opacity: 1;
-  /* From the card's bottom right corner to the middle of Approve once. */
-  transform: translate(calc(-100cqw + 62px), -34px);
+  /* From the card's bottom right corner to the middle of Approve. */
+  transform: translate(calc(-100cqw + 38px), -34px);
 }
 .ag-ask {
   container-type: inline-size;
@@ -1409,46 +1409,6 @@
 .cu-list > [data-kid] {
   --x: 16px;
   right: 16px;
-}
-.cu-toast {
-  position: absolute;
-  left: 50%;
-  bottom: 56px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 40px;
-  padding: 0 6px 0 14px;
-  border-radius: 10px;
-  white-space: nowrap;
-  background: var(--ink);
-  color: var(--chrome-top);
-  box-shadow: 0 10px 30px oklch(0.25 0.03 var(--h) / 0.3);
-  opacity: 0;
-  visibility: hidden;
-  transform: translate(-50%, 10px);
-  transition: opacity 160ms ease-out, transform 160ms ease-out, visibility 160ms;
-}
-.cu-toast[data-on] {
-  opacity: 1;
-  visibility: visible;
-  transform: translate(-50%, 0);
-  transition: opacity 260ms var(--out) 500ms, transform 260ms var(--out) 500ms, visibility 0ms 500ms;
-}
-.j .cu-toast button {
-  height: 28px;
-  padding: 0 10px;
-  border-radius: 6px;
-  background: rgb(255 255 255 / 0.14);
-  color: #fff;
-  font-weight: 600;
-}
-.j .cu-toast button:hover {
-  background: rgb(255 255 255 / 0.22);
-}
-.j .cu-toast button:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 1px;
 }
 
 /* ---------- Small vignettes: approve, take over, sign in ---------- */
@@ -1958,7 +1918,7 @@
   height: 14px;
 }
 .te-body {
-  min-height: 372px;
+  min-height: 300px;
   margin: 0;
   padding: 16px 18px 20px;
   font: 13px/22px ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
@@ -2089,6 +2049,875 @@
 .j .mini-dots button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
+}
+
+/* ---------- Clean up on Today's line ---------- */
+/* The moves list and the tabs share the space between the line and the footer, so an open
+   list pushes tabs out of sight and never the footer. */
+.cu-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.cu-line > span {
+  white-space: nowrap;
+}
+.j .cu-res {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  margin: 0 -6px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+  animation: ag-step 260ms var(--out) both;
+}
+.j button.cu-res:hover,
+.j .cu-res[aria-expanded="true"] {
+  background: var(--fill);
+  color: var(--ink);
+}
+.cu-res .j-ic {
+  width: 10px;
+  height: 10px;
+  transition: transform 200ms var(--out);
+}
+.cu-res[aria-expanded="true"] .j-ic {
+  transform: rotate(180deg);
+}
+.j .cu-undo {
+  height: 24px;
+  margin: 0 -6px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-ink);
+  animation: ag-step 260ms var(--out) both;
+}
+.j .cu-undo:hover {
+  background: var(--accent-fill);
+}
+.j .cu-res::after,
+.j .cu-undo::after {
+  inset: -12px 0;
+}
+.j :is(.cu-res, .cu-undo, .cu-back, .cu-ask):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+/* The broom swings from the top of its handle while tabs move. */
+.cu-go[data-sweep] {
+  cursor: default;
+}
+.cu-go[data-sweep] .j-ic {
+  transform-origin: 50% 10%;
+  animation: cu-sweep 440ms ease-in-out infinite alternate;
+}
+@keyframes cu-sweep {
+  from {
+    transform: rotate(-20deg);
+  }
+  to {
+    transform: rotate(20deg);
+  }
+}
+.cu-list > [data-gone="archive"] {
+  /* To the Library's icon in the footer. */
+  transform: translate(-118px, calc(12.3 * var(--row))) scale(0.12);
+}
+.cu-moves {
+  margin: 2px 0 6px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--fill-hover);
+  box-shadow: inset 0 0 0 0.5px var(--line);
+}
+.cu-place {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-3);
+}
+.cu-place .j-ic {
+  width: 12px;
+  height: 12px;
+}
+.cu-move {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 4px 0 8px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.cu-move:hover {
+  background: var(--fill-hover);
+}
+label.cu-move {
+  cursor: pointer;
+}
+.cu-move[data-off] > :not(.cu-tick) {
+  opacity: 0.45;
+}
+.cu-move:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.j .cu-back {
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 5px;
+  font-size: 12px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  opacity: 0;
+}
+.cu-move:hover .cu-back,
+.cu-back:focus-visible {
+  opacity: 1;
+}
+.j .cu-back:hover {
+  background: var(--fill);
+  color: var(--ink);
+}
+/* Nothing hovers on a touch screen, so Put back is always there. */
+@media (hover: none) {
+  .j .cu-back {
+    opacity: 1;
+  }
+}
+.cu-tick {
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 4.5px;
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  color: transparent;
+}
+.cu-tick .j-ic {
+  width: 11px;
+  height: 11px;
+  stroke-width: 2.2;
+}
+.cu-move:not([data-off]) > .cu-tick {
+  background: var(--accent);
+  box-shadow: none;
+  color: #fff;
+}
+.j .cu-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  margin-top: 4px;
+  padding: 4px 4px 0 8px;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  font-size: 12px;
+  color: var(--ink-2);
+  text-align: left;
+}
+.cu-end .j-btn {
+  height: 28px;
+  font-size: 12.5px;
+}
+.cu-end .sw {
+  transform: scale(0.82);
+  transform-origin: 100% 50%;
+}
+
+/* ---------- A question from an agent: what it wants to press, and what would be sent ---------- */
+.ask-from {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.ask-from b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.ask-q {
+  font-size: 15.5px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.ask-btn {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: #1f5c4a;
+  color: #fff;
+  font-size: 13px;
+  line-height: 22px;
+  vertical-align: 1px;
+}
+/* GitHub's own green, as on its Comment button. */
+.vg .ask-btn {
+  background: #1f883d;
+}
+.ask-sub {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.ask-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  margin: 12px 0;
+}
+.ask-facts dt {
+  color: var(--ink-2);
+}
+.ask-facts dd {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ask-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-2);
+}
+.ask-note .j-ic {
+  width: 12px;
+  height: 12px;
+}
+.ag-ask .ask-facts {
+  margin-bottom: 14px;
+}
+.si-top {
+  padding: 14px 14px 10px;
+}
+.j .si-acct[aria-checked="true"] {
+  background: var(--accent-fill);
+}
+.si-acct > .j-ic:first-child {
+  color: var(--ink-2);
+}
+.si-acct .si-on {
+  margin-left: auto;
+  color: var(--accent-ink);
+  stroke-width: 2;
+}
+.si-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border-top: 1px solid var(--line);
+}
+.si-done b {
+  font-weight: 600;
+}
+
+/* ---------- The thread page ---------- */
+.th-win .j-url {
+  margin-bottom: 8px;
+}
+.th-ok {
+  color: var(--ok);
+  stroke-width: 2;
+}
+.th-needs {
+  width: 8px;
+  height: 8px;
+  margin: 0 4px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--amber);
+}
+.th {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  line-height: 22px;
+}
+.th-col,
+.th-box {
+  width: min(100% - 48px, 660px);
+  margin-inline: auto;
+}
+.th-col {
+  flex: 1;
+  min-height: 0;
+  padding-top: 22px;
+  overflow: hidden;
+}
+.th-turn {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.th-ask {
+  max-width: 520px;
+  padding: 9px 14px;
+  border-radius: 14px 14px 4px 14px;
+  background: var(--pg-sunk);
+  box-shadow: inset 0 0 0 1px var(--pg-line);
+}
+.th-ref,
+.th-cite {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--pg-line);
+  font-size: 13px;
+  font-weight: 600;
+  vertical-align: -5px;
+}
+.th-cite {
+  height: 20px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--pg-mut);
+  vertical-align: -4px;
+}
+.th-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--pg-mut);
+}
+.th-sum {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  font-size: 13px;
+  color: var(--pg-mut);
+}
+.th-sum .j-ic {
+  width: 12px;
+  height: 12px;
+}
+.th-steps {
+  margin: 0 0 12px 5px;
+  padding: 0 0 0 12px;
+  list-style: none;
+  border-left: 1px solid var(--pg-line);
+}
+.th-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  font-size: 13px;
+  color: var(--pg-mut);
+  animation: ag-step 260ms var(--out) both;
+}
+.th-steps li > .j-ic {
+  width: 14px;
+  height: 14px;
+}
+.th-steps .j-t {
+  flex: 0 1 auto;
+  color: var(--pg-fg);
+}
+.th-steps li[data-live] :is(.j-t, .th-verb) {
+  font-weight: 600;
+  color: var(--pg-fg);
+}
+.th-size {
+  margin-left: auto;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.th-answer,
+.th-answer table,
+.th-last {
+  animation: ag-step 320ms var(--out) both;
+}
+.th-answer table {
+  width: 100%;
+  margin: 10px 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--pg-line);
+  overflow: hidden;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.th-answer :is(th, td) {
+  height: 34px;
+  padding: 0 12px;
+  text-align: right;
+  white-space: nowrap;
+}
+.th-answer th {
+  background: var(--pg-sunk);
+  font-weight: 600;
+}
+.th-answer td {
+  border-top: 1px solid var(--pg-line);
+}
+.th-answer :is(th, td):first-child {
+  text-align: left;
+}
+.th-box {
+  position: relative;
+  flex: none;
+  margin-bottom: 16px;
+  padding: 12px 10px 8px 16px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--pg-line), 0 6px 24px rgb(0 0 0 / 0.08);
+}
+.th-hint {
+  height: 28px;
+  font-size: 14.5px;
+  color: var(--pg-mut);
+}
+.th-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: -8px;
+}
+.j .th-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--pg-mut);
+  white-space: nowrap;
+}
+.j .th-chip b {
+  font-weight: 600;
+  color: var(--pg-fg);
+}
+.j .th-chip:hover,
+.j .th-chip[aria-expanded="true"] {
+  background: var(--pg-sunk);
+}
+.th-chip .j-ic {
+  width: 12px;
+  height: 12px;
+}
+.th-send {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #1d1d1f;
+  color: #fff;
+}
+.th-send i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2.5px;
+  background: #fff;
+}
+.th-send .j-ic {
+  stroke-width: 2;
+}
+.th-pick {
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  bottom: calc(100% + 8px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  width: min(440px, 100%);
+  border-radius: 14px;
+  overflow: hidden;
+  animation: ag-step 200ms var(--out) both;
+}
+.j .th-pick.j-glass {
+  background: #fff;
+}
+.th-models,
+.th-efforts {
+  padding: 6px;
+}
+.th-efforts {
+  background: var(--pg-sunk);
+  box-shadow: inset 1px 0 0 var(--pg-line);
+}
+.th-plan {
+  height: 26px;
+  padding: 0 8px;
+  font-size: 12px;
+  line-height: 26px;
+  color: var(--pg-mut);
+}
+.j .th-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  text-align: left;
+}
+.j .th-opt::after {
+  inset: 0;
+}
+.j .th-opt:hover {
+  background: var(--fill-hover);
+}
+.j .th-opt[aria-pressed="true"] {
+  background: var(--fill);
+  font-weight: 600;
+}
+.j .th-efforts .th-opt[aria-pressed="true"] {
+  background: #fff;
+  box-shadow: var(--raised-shadow);
+}
+.th-opt > .j-ic {
+  width: 14px;
+  height: 14px;
+  color: var(--accent-ink);
+  stroke-width: 2;
+}
+.j :is(.th-chip, .th-opt):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+.stage[data-narrow] :is(.th-col, .th-box) {
+  width: calc(100% - 28px);
+}
+.stage[data-narrow] :is(.th-last, .th-size) {
+  display: none;
+}
+
+/* ---------- Vault: what agents may fill ---------- */
+.va {
+  padding: 16px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: var(--pop-shadow);
+}
+.va-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.va-head > div {
+  flex: 1;
+  min-width: 0;
+}
+.va-crumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+}
+.va-crumb .j-ic {
+  width: 12px;
+  height: 12px;
+  color: var(--ink-3);
+}
+.va-crumb .j-ic:first-child {
+  width: 16px;
+  height: 16px;
+  color: var(--accent-ink);
+}
+.va-sub {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-2);
+}
+.j .va-main {
+  width: 44px;
+  height: 32px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+}
+.j .va-main:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.va-body {
+  transition: opacity 200ms ease-out;
+}
+.va-body[data-off] {
+  opacity: 0.4;
+}
+.va-label {
+  margin: 12px 0 6px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.va-group {
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  overflow: hidden;
+}
+.va-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-height: 48px;
+  padding: 7px 8px 7px 12px;
+}
+.va-row + .va-row,
+.pair-opt + .pair-opt {
+  border-top: 1px solid var(--line);
+}
+.va-ic {
+  flex: none;
+  color: var(--ink-2);
+}
+.va-ic[style] {
+  color: oklch(0.45 0.1 var(--sh));
+}
+.va-name {
+  flex: 1 1 150px;
+  min-width: 0;
+  line-height: 17px;
+}
+.va-name small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.va-seg {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--fill);
+}
+.j .va-seg button {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.j .va-seg button[aria-checked="true"] {
+  background: #fff;
+  box-shadow: var(--raised-shadow);
+  color: var(--ink);
+  font-weight: 600;
+}
+.j .va-seg button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.va-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-right: 4px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.va-lock .j-ic {
+  width: 12px;
+  height: 12px;
+}
+.va-out {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--fill-hover);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-2);
+}
+.va-out b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.va-out code {
+  width: fit-content;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: var(--raised-shadow);
+  font: 12.5px/18px ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+  color: var(--ink);
+  animation: ag-step 260ms var(--out) both;
+}
+
+/* ---------- Connecting a coding agent, and its tabs in the sidebar ---------- */
+.pair-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pair-logo {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  box-shadow: var(--raised-shadow);
+}
+.pair-logo .j-fv {
+  width: 20px;
+  height: 20px;
+}
+.pair-head b {
+  display: block;
+  font-size: 15.5px;
+  line-height: 22px;
+  font-weight: 600;
+}
+.pair-head small {
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.j .pair-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 50px;
+  padding: 7px 12px;
+  text-align: left;
+}
+.j .pair-opt::after {
+  inset: 0;
+}
+.j .pair-opt[aria-checked="true"] {
+  background: var(--accent-fill);
+}
+.j .pair-opt:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.pair-dot {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+}
+[aria-checked="true"] > .pair-dot {
+  box-shadow: inset 0 0 0 5px var(--accent);
+}
+.pair-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+.pair-foot p {
+  flex: 1;
+  display: flex;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 17px;
+  color: var(--ink-2);
+}
+.pair-foot .j-ic {
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+}
+.pair-foot {
+  min-height: 40px;
+}
+.pair .vg-result {
+  align-items: flex-start;
+  padding: 0;
+  animation: ag-step 260ms var(--out) both;
+}
+.pair .vg-result .j-ic {
+  margin-top: 2px;
+}
+.pair [inert] .pair-opt[aria-checked="false"] {
+  opacity: 0.45;
+}
+.og {
+  display: grid;
+  gap: 4px;
+}
+/* One group per outside session: its title, the app it came from, and the tabs it holds. */
+.og-group {
+  padding: 2px;
+  border-radius: 10px;
+  background: oklch(0.35 0.04 var(--h) / 0.06);
+  box-shadow: inset 0 0 0 0.5px var(--line);
+}
+.j .og-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 8px 4px 10px;
+  border-radius: 8px;
+  text-align: left;
+}
+.j .og-head::after {
+  inset: 0;
+}
+.j .og-head:hover {
+  background: var(--fill-hover);
+}
+.j .og-head:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.og-head .va-name {
+  font-weight: 600;
+}
+.og-head > .j-ic {
+  width: 12px;
+  height: 12px;
+  color: var(--ink-3);
+}
+.og .j-fold > div {
+  padding-left: 12px;
 }
 
 @media (prefers-reduced-motion: reduce) {
